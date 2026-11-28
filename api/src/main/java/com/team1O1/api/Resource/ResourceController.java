@@ -30,34 +30,39 @@ import com.team1O1.api.User.User;
 import com.team1O1.api.User.UserRepository;
 import com.team1O1.api.User.UserController.UserView;
 
+/*
+Routes:
+
+GET     /resource
+GET     /resource/{id}      returns resource with {id}
+POST    /resource           creates and saves resource
+POST    /resource
+PATCH   /resource
+DELETE  /resource
+*/
+
 @RestController
 @RequestMapping("/resource")
 public class ResourceController {
-
+    // ========================= Repositories ===================================
+    // These are tables in the database that will be called in this class
     @Autowired
     private ResourceRepository resourceRepository;
+    @Autowired
     private TagRepository tagRepository;
+    @Autowired
     private UserRepository userRepository;
     @Autowired
     private HistoryRepository historyRepository;
-
-    private ResourceView toView(Resource r) {
-        return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), r.getDescription(),
-                r.getLink(), Boolean.TRUE.equals(r.getApproved()), r.getAccess(), r.getCreated());
-    }
-
     @Autowired
     private TaggingsRepository taggingsRepository;
-
     @Autowired
     private ResourceLikeRepository resourceLikeRepository;
-
     @Autowired
     private SavedResourcedRepository savedRepository;
 
-    // private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0,
-    // 0);
-
+    // ========================= Records ====================================
+    // This defines the json that is returned to the front end
     public record ResourcePatch(String title, String description, String link, Integer free) {
     }
 
@@ -80,7 +85,17 @@ public class ResourceController {
     public record LikeRequest(Long userId) {
     }
 
+    // --- Helper Function to turn Resource to ResourceView ---
+    private ResourceView toView(Resource r) {
+        return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), r.getDescription(),
+                r.getLink(), Boolean.TRUE.equals(r.getApproved()), r.getAccess(), r.getCreated());
+    }
+    // ========================= Routes ========================================
+
     // array of ids
+    // ? is this suppoused to return a list of longs or is it suppoused to be
+    // ResourceList
+    // ? also why /ids and not just empty so its GET /resource
     @GetMapping(path = "/ids")
     public List<Long> getAllResourceIds() {
         return resourceRepository.findAll().stream()
@@ -88,34 +103,36 @@ public class ResourceController {
                 .toList();
     }
 
-    // // find by id ****OLD
+    // find by id ****OLD
     @GetMapping(path = "/{id}")
     public ResponseEntity<ResourceView> getResource(@PathVariable Long id) {
-    Optional<Resource> r = resourceRepository.findById(id);
-    if (r.isEmpty()) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND)
-    .body(new ResourceView(-1L, "", -1L, "", "", false, 0, LocalDateTime.now()));
-    }
-    ResourceView rv = new ResourceView(r.get().getId(), r.get().getTitle(),
-    r.get().getUserId(), r.get()
-    .getDescription(), r.get().getLink(), r.get().getApproved(),
-    r.get().getAccess(), r.get().getCreated());
-            if (r.get().getUserId() != null) {
+        Optional<Resource> r = resourceRepository.findById(id);
+        if (r.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ResourceView(-1L, "", -1L, "", "", false, 0, LocalDateTime.now()));
+        }
+        ResourceView rv = new ResourceView(r.get().getId(), r.get().getTitle(),
+                r.get().getUserId(), r.get()
+                        .getDescription(),
+                r.get().getLink(), r.get().getApproved(),
+                r.get().getAccess(), r.get().getCreated());
+        if (r.get().getUserId() != null) {
             recordView(r.get().getUserId(), id);
         }
-    return ResponseEntity.status(HttpStatus.CREATED).body(rv);
+        return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
+
     // @GetMapping("/{id}")
     // public ResponseEntity<ResourceView> getResource(@PathVariable("id") Long id,
-    //         @RequestParam(name = "userId", required = false) Long userId) {
-    //     Optional<Resource> found = resourceRepository.findById(id);
-    //     if (found.isEmpty()) {
-    //         return ResponseEntity.notFound().build();
-    //     }
-    //     if (userId != null) {
-    //         recordView(userId, id);
-    //     }
-    //     return ResponseEntity.ok(toView(found.get()));
+    // @RequestParam(name = "userId", required = false) Long userId) {
+    // Optional<Resource> found = resourceRepository.findById(id);
+    // if (found.isEmpty()) {
+    // return ResponseEntity.notFound().build();
+    // }
+    // if (userId != null) {
+    // recordView(userId, id);
+    // }
+    // return ResponseEntity.ok(toView(found.get()));
     // }
 
     @PostMapping(path = "", consumes = "application/json")
@@ -164,11 +181,6 @@ public class ResourceController {
         return ResponseEntity.status(HttpStatus.OK).body("Resource deleted");
     }
 
-    // @PutMapping(path = "/{id}/like")
-    // public String likeResource(@PathVariable long id) {
-    // return "TODO: put resource like";
-    // }
-
     // findByuserId ->
     @GetMapping("/user/{userId}")
     public List<Long> findResourceByUser(@PathVariable("userId") Long userId) {
@@ -180,7 +192,7 @@ public class ResourceController {
     @GetMapping("/author/{name}")
     public List<Long> findResourceByAuthor(@PathVariable("name") String name) {
         List<User> l = userRepository.findByUsername(name);
-        if (l.size()==0){
+        if (l.size() == 0) {
             return List.of();
         }
         return resourceRepository.findByUserId(l.getFirst().getId()).stream()
@@ -222,29 +234,19 @@ public class ResourceController {
         }
         if (!resourceLikeRepository.existsByResourceIdAndUserId(id, body.userId())) { // no double-likes
             resourceLikeRepository.save(new ResourceLike(id, body.userId()));
-        }
-        else{
+        } else {
             resourceLikeRepository.deleteByResourceIdAndUserId(id, body.userId());
         }
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }
 
-    // DELETE /resource/{id}/like?userId=1 -> 200 with the new like count
-    // @DeleteMapping("/{id}/like")
-    // public ResponseEntity<Long> unlikeResource(@PathVariable("id") Long id, @RequestParam("userId") Long userId) {
-    //     if (!resourceRepository.existsById(id)) {
-    //         return ResponseEntity.notFound().build();
-    //     }
-    //     resourceLikeRepository.deleteByResourceIdAndUserId(id, userId);
-    //     return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
-    // }
-
-    @PostMapping("/{id}/save")
-    public ResponseEntity<String> saveResource(@PathVariable("id") Long id, @RequestBody SavedResource resource) {
+    @PostMapping("/{resourceId}/save")
+    public ResponseEntity<String> saveResource(@PathVariable("resourceId") Long id,
+            @RequestBody SavedResource resource) {
+        // add if exists by rid and uid then duplicate error
         savedRepository.save(resource);
         return ResponseEntity.ok("resource saved");
 
     }
-    // Natalie - like resource
 
 }

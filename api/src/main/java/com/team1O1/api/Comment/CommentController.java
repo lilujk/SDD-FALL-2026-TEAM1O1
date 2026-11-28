@@ -1,76 +1,89 @@
 package com.team1O1.api.Comment;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.team1O1.api.Resource.ResourceRepository;
+import com.team1O1.api.CommentLikes.CommentLikeRepository;
+import com.team1O1.api.CommentLikes.CommentLike;
 
-/**
- * Comments live on their own route, /api/v1/comment, instead of under /resource as in the API doc.
- *
- *   GET    /comment?resource={resourceID}   comments on a resource, oldest first
- *   GET    /comment/{commentID}             one comment
- *   POST   /comment                         { resource, comment }            (auth)
- *   DELETE /comment/{commentID}             author only                      (auth)
- *   PUT    /comment/{commentID}/like        body true/false -> new like count (auth)
+
+/*
+Routes:
+
+
  */
 @RestController
-//replace with link
-//@RequestMapping("/api/comment")
+@RequestMapping("/resource")
 public class CommentController {
-    
-    /** comments.parent_id is NOT NULL, top-level comments store 0. */
-    public static final Integer NO_PARENT = 0;
-    private final CommentRepository comments;
-    private final ResourceRepository resources;
+    // =================== Repositories ===============================
+    @Autowired
+    private CommentRepository commentRepository;
+    @Autowired
+    CommentLikeRepository commentLikeRepository;
 
-    private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0, 0);
-
-
-    // ---------- JSON shapes ----------
-
-    /** "Comment" object from the API doc. `liked` is extra and only present when the viewer is known. */
+    // =================== CommentView ==============================
     public record CommentView(
             @JsonProperty("ID") Integer id,
             Integer resource,
             Integer author,
             String comment,
-            Integer likes,
-            LocalDateTime posted,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean liked) {}
-
-    /** Body of POST /comment. "resourceId" is accepted as another name for "resource". */
-    // public record CommentRequest(@JsonAlias("resourceId") Integer resource, String comment) {}
-
-    public CommentController(CommentRepository comments, ResourceRepository resources) {
-        this.comments = comments;
-        this.resources = resources;
+            LocalDateTime posted) {
     }
 
-    // ---------- routes ----------
-    
-    @PostMapping(path = "{userID}/resource/{id}/comment", consumes = "application/json")
-    public ResponseEntity<CommentView> postComment(@PathVariable int id, @RequestBody Comment comment){
-        // TODO: implement
-        CommentView created = new CommentView(100, comment.getResourceId(), 1, comment.getCommentContent(), 0, NOW, false);
+    public record CommentList(
+            @JsonProperty("commentId") List<Comment> commentId) {
+    }
+    // ======================== Routes ===============================
+
+    @PostMapping(path = "{resourceId}/comment", consumes = "application/json")
+    public ResponseEntity<CommentView> postComment(@PathVariable int resourceId, @RequestBody Comment comment) {
+        comment.setResourceId(resourceId);
+        commentRepository.save(comment);
+        CommentView created = new CommentView(comment.getId(),
+                comment.getResourceId(),
+                comment.getUserId(),
+                comment.getCommentContent(),
+                comment.getCreated());
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
-    }  
+    }
 
-    // /** DELETE /comment/{commentID}. Requires login; 403 unless you wrote the comment. */
-    // @DeleteMapping("{userID}/resource/{id}/comment")
-    // public ResponseEntity<Void> delete(@PathVariable("commentId") Integer commentId) {
-    //     // TODO: implement
-    //     return ResponseEntity.noContent().build();
-    // }
+    @PostMapping(path = "{resourceId}/comment/{commentId}/like")
+    public ResponseEntity<Long> likeComment(@PathVariable Long resourceId, @PathVariable Integer commentId,
+            @RequestBody Long uid) {
+        if (!commentRepository.existsById(commentId)) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!commentLikeRepository.existsByCommentIdAndUserId(commentId, uid)) { // no double-likes
+            commentLikeRepository.save(new CommentLike(commentId, uid));
+        } else {
+            commentLikeRepository.deleteByCommentIdAndUserId(commentId, uid);
+        }
+        return ResponseEntity.ok(commentLikeRepository.countByCommentId(commentId));
+    }
 
-    // @PostMapping(path = "/resource/{id}/comment/like", consumes = "application/json")
-    // public void likeComment(@PathVariable int id, @RequestBody Comment Comment){
+    // /** DELETE /comment/{commentID}. Requires login; 403 unless you wrote the
+    // comment. */
+    @DeleteMapping("{resourceId}/comment/{commentId}")
+    public ResponseEntity<String> delete(@PathVariable("commentId") Integer commentId) {
+        if (!commentRepository.existsById(commentId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found");
+        }
 
-    // }  
+        commentRepository.deleteById(commentId);
+        return ResponseEntity.status(HttpStatus.OK).body("Comment deleted");
+    }
+
+    @GetMapping(path = "/resource/{resourceId}/comment")
+    public ResponseEntity<CommentList> getComments(@PathVariable Long resourceId) {
+        CommentList c = new CommentList(commentRepository.findByResourceId(resourceId));
+        return ResponseEntity.status(HttpStatus.OK).body(c);
+    }
 
 }

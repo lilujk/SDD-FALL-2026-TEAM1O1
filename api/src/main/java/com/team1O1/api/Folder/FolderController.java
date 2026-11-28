@@ -5,6 +5,14 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import org.springframework.web.bind.annotation.*;
+/*
+Routes:
+POST     /user/{uid}/folder
+
+
+
+*/
+
 
 @RestController
 @RequestMapping ("/user")

@@ -32,6 +32,13 @@ public class Comment {
 
     public Comment() {}
 
+    public Comment(Integer userId, String commentContent) {
+        this.userId = userId;
+        this.commentContent = commentContent;
+        this.created = LocalDateTime.now();
+    }
+
+
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
 
