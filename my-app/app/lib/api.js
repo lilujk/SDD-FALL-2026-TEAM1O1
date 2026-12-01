@@ -12,6 +12,7 @@ export const postLogout = () => api.post("/logout");
 export const getSession = () => api.get("/session");
 
 export const getUser = (userID) => api.get(`/user/${userID}`);
+export const updateUserProfile = (userID, changes) => api.patch(`/user/${userID}`, changes);
 
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 
