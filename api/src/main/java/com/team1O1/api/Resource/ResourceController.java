@@ -254,15 +254,15 @@ public class ResourceController {
 
     // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
     // count, 404 if no such resource
-    @PostMapping("/{id}/like")
-    public ResponseEntity<Long> likeResource(@PathVariable("id") Long id, @RequestBody LikeRequest body) {
+    @PostMapping("/{id}/like/{userId}")
+    public ResponseEntity<Long> likeResource(@PathVariable("id") Long id, @PathVariable Long userId) {
         if (!resourceRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
-        if (!resourceLikeRepository.existsByResourceIdAndUserId(id, body.userId())) { // no double-likes
-            resourceLikeRepository.save(new ResourceLike(id, body.userId()));
+        if (!resourceLikeRepository.existsByResourceIdAndUserId(id, userId)) { // no double-likes
+            resourceLikeRepository.save(new ResourceLike(id, userId));
         } else {
-            resourceLikeRepository.deleteByResourceIdAndUserId(id, body.userId());
+            resourceLikeRepository.deleteByResourceIdAndUserId(id, userId);
         }
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }

@@ -21,6 +21,8 @@ public class Folder {
     
     @Column(name = "user_id", nullable = false)
     private Long userId;
+    @Column(name = "number", nullable = false)
+    private Long number;
     
     @Column(name = "title", nullable = false, columnDefinition = "TEXT")
     private String title;
@@ -33,13 +35,18 @@ public class Folder {
     
     public Folder() {}
     
-    public Folder(String title, Long userId, String description) {
+    public Folder(String title, Long userId, String description, Long number) {
     	this.title = title;
     	this.userId = userId;
     	this.description = description;
+        this.number = number;
     	this.created = LocalDateTime.now();
     }
     
+    public void setNumber(Long l){
+        this.number = l;
+    }
+
     public Long getId() {
         return id;
     }
