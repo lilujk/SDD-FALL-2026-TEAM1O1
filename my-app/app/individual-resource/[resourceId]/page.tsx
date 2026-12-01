@@ -21,10 +21,25 @@ type Review = {
   likecount: number;
 };
 
+/* This page creates the structure for individual resource pages across the site
+ *  Each page follows this same layout, but contains details specific to that resource
+ *  The following details are displayed on the page for each resource:
+ *   - Resource name
+ *   - Description
+ *   - Author
+ *   - Link
+ *   - Like count
+ *   - Relevant tags
+ *   - Comments
+ *  
+ *  In addition to this, users are capable of liking resources, saving resources,
+ *  and commenting on resources.
+ */
 export default function IndividualResource() {
   const { resourceId } = useParams<{ resourceId: string }>();
   const router = useRouter();
 
+  // Initializing variables to capture the resource details and other needed status states
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [author, setAuthor] = useState("");
@@ -36,8 +51,6 @@ export default function IndividualResource() {
   const [likes, setLikes] = useState(0);
   const [price, setPrice] = useState("");
 
-
-
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -45,11 +58,14 @@ export default function IndividualResource() {
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
+  // This is used for the comment-writing modal- keeping track of whether it is currently on screen or not
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   
+  // Used for comments display
   const [visibleComments, setVisibleComments] = useState<Review[]>([]);
   const [reviewCount, setReviewCount] = useState(0);
 
+  // This function is used to pull comments that belong to this particular resource and display them
   const loadComments = useCallback(async () => {
     const { data } = await getComments(resourceId);
     const rows = data.commentId ?? [];
@@ -70,21 +86,25 @@ export default function IndividualResource() {
     setReviewCount(loaded.length);
 }, [resourceId]);
 
+  // This function models the flow of a user attempting to leave a comment
   async function addReview(comment: string) {
     try {
       const { session, userId } = await checkSession();
 
+      // The user must be signed in to leave a comment; if they are not, redirect them to log in
       if (!session || !userId) {
         router.push("/account-management/login");
         return;
       }
 
+      // If user is signed in and attempted to submit, send the comment to the database to be saved
       await postComment(resourceId, {
         userId: Number(userId),
         commentContent: comment,
         parentId: 0,
       });
 
+      // Refresh the comments, and close the "Leave a comment" model
       await loadComments();
       setReviewModalOpen(false);
     } catch (err) {
@@ -92,6 +112,7 @@ export default function IndividualResource() {
     }
   }
 
+  // Helper function; used to verify that the user is signed in throughout various actions on the page
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -101,17 +122,20 @@ export default function IndividualResource() {
     }
   };
 
+  // Loads comments upon page render
   useEffect(() => {
     loadComments().catch((err) => {
       setError(err instanceof Error ? err.message : "Could not load reviews.");
     });
   }, [loadComments]);
 
+  // Obtains and loads resource details upon page render
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
+        // Fetch information about the requested resource and the user signed in (or not signed in)
         const { data: resource } = await getResource(resourceId);
         const { data: user } = await getUser(resource.userId);
         if (cancelled) return;
@@ -128,6 +152,7 @@ export default function IndividualResource() {
           console.error("Could not record resource history:", err);
         }
 
+        // Fill in the information on the page with what was received from the resource database record
         setTitle(resource.title);
         setDescription(resource.description);
         setAuthor(user.username);
@@ -142,6 +167,7 @@ export default function IndividualResource() {
         try {
           const { session, userId } = await checkSession();
 
+          // If the user is signed in, get the status of whether or not they liked this resource and display it correspondingly
           if (session && userId) {
             const { data: liked } = await getUserLikeStatus(resourceId, userId);
             if (!cancelled) setIsLiked(liked);
@@ -152,6 +178,7 @@ export default function IndividualResource() {
           console.error("Could not load like status:", err);
         }
 
+        // Regardless of whether the user is signed in or not, fetch the like count and display it
         try {
           const { data: likeCount } = await getLikeCount(resourceId);
           if (!cancelled) setLikes(likeCount);
@@ -172,6 +199,7 @@ export default function IndividualResource() {
 
   }, [resourceId]);
 
+  // This handler is called whenever the user clicks on the thumbs up button to toggle like/unlike
   const handleLike = async () => {
     if (loading) return;
 
@@ -179,15 +207,19 @@ export default function IndividualResource() {
     setLoading(true);
 
     try {
+      // Need to verify that user is signed in to perform a like/unlike
       const { session, userId } = await checkSession();
 
+      // If user is not signed in, redirect them to login
       if (!session || !userId) {
         router.push("/account-management/login");
         return;
       }
 
+      // Perform the like action to the database
       const { data: newLikeCount } = await toggleLike(resourceId, userId);
 
+      // Update the display for the new like status
       setIsLiked((current) => !current);
       setLikes(newLikeCount);
     } catch (err) {
@@ -197,6 +229,7 @@ export default function IndividualResource() {
     }
   };
 
+// This allows a user to delete this resource
 const handleDelete = async () => {
   setError("");
   setLoading(true);
@@ -204,11 +237,13 @@ const handleDelete = async () => {
   try {
     const { session } = await checkSession();
 
+    // User must be signed in to perform a delete
     if (!session) {
       router.push("/account-management/login");
       return;
     }
 
+    // Perform the delete and then redirect the user to the search page afterward
     await deleteResource(resourceId);
     router.replace("/explore");
   } catch (err) {
@@ -218,9 +253,11 @@ const handleDelete = async () => {
   }
 };
 
+// Handles opening the comment-writing Modal
 const handleLeaveReview = async () => {
   const { session } = await checkSession();
 
+  // If the user is not signed in, redirect them to log in, otherwise the modal can open to allow the user to write
   if (!session) {
     router.push("/account-management/login");
     return;
@@ -234,6 +271,7 @@ const handleLeaveReview = async () => {
   <div className="flex flex-row justify-between">
     <Link href="/explore" className="text-black py-2 px-5 border-1 border-solid rounded-sm">← Back to search</Link>
     {error && <p className="text-red-600">{error}</p>}
+    {/* Delete resource button */}
     <button
       type="button"
       onClick={handleDelete}
@@ -246,9 +284,10 @@ const handleLeaveReview = async () => {
   </div>
 
   <div className="mt-6 h-64 rounded-xl overflow-hidden bg-neutral-900">
-    <img src="/zentangle.jpg" alt="Poline" className="h-full w-full object-cover"/> {/* temporarily set manually */}
+    <img src="/zentangle.jpg" alt="Poline" className="h-full w-full object-cover"/> {/* Cover image - temporarily set manually */}
   </div>
 
+{/* Save resource (to folder) button */}
   <div className="mt-4 flex items-center gap-4 text-black">
     <h1 className="text-3xl mt-2">{title}</h1>
     <button
@@ -261,6 +300,7 @@ const handleLeaveReview = async () => {
     </button>
   </div>
 
+  {/* Tags display */}
   <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-[280px_minmax(0,1fr)]">
     <div className="space-y-8">
       <div>
@@ -292,6 +332,7 @@ const handleLeaveReview = async () => {
         </div>
       </div>
 
+      {/* Like count */}
       <div>
         <h2 className="text-black font-bold">RATING</h2>
         <div className="flex flex-row mt-2">
@@ -327,6 +368,7 @@ const handleLeaveReview = async () => {
         </div>
       </div>
 
+      {/* Comment section */}
       <div className="flex flex-col mb-10">
         <h2 className="text-black font-bold">WHAT PEOPLE ARE SAYING</h2>
         <div className="my-4 flex flex-row justify-between align-items">
