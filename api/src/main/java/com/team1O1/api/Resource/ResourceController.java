@@ -125,7 +125,7 @@ public class ResourceController {
     }
 
     // helper function to save views
-    private void captureView(Long userId, Long resourceId) {
+    public void captureView(Long userId, Long resourceId) {
         History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
                 .orElseGet(() -> new History(userId, resourceId));
         h.setViewed(LocalDateTime.now());
