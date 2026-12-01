@@ -39,9 +39,8 @@ export const toggleLike = (resourceID, userID) => api.post(`/resource/${resource
 export const getLikeCount = (resourceID) => api.get(`/resource/${resourceID}/like`);
 export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${resourceID}/like/${userID}`);
 
-export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);
-
 // SEARCH ROUTES
+export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);
 export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);
 export const getAuthorResources = (author) => api.get(`/resource/author/${author}`);
 
