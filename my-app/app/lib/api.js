@@ -29,6 +29,9 @@ export const getLikeCount = (resourceID) => api.get(`/resource/${resourceID}/lik
 export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${resourceID}/like/${userID}`);
 
 export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);
-export const getAuthorResources = (author) => api.get(`resource/author/${author}`);
+export const getAuthorResources = (author) => api.get(`/resource/author/${author}`);
+
+export const getValidatedResource = (resourceID) => api.get(`/resource/${resourceID}/validate-link`);
+export const postValidatedResource = (resourceID) => api.post(`/resource/${resourceID}/validate-link/toggle`);
 
 export default api;
