@@ -26,8 +26,6 @@ export default function Footer() {
                         <Link className="hover:text-pink-600" href="/account-management/login">Account</Link>
                     </div>
                 </div>
-        
-                
             </div>
         </footer>
     );
