@@ -1,6 +1,7 @@
 package com.team1O1.api.Folder;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team1O1.api.Resource.ResourceRepository;
@@ -33,13 +34,18 @@ public class FolderController{
 
     /** Folder. contents: IDs of the saved resources. created: seconds since the Unix epoch. */
     public record FolderView(
-            @JsonProperty("ID") Long id,
+            @JsonProperty("Id") Long id,
             String title,
             List<Long> contents,
             LocalDateTime created) {}
 
+    public record FolderViewLimited(
+        @JsonProperty("Id") Long id,
+        String title,
+        Long number
+    ){}
     public record FolderList(
-            List<FolderView> fv){}
+            List<FolderViewLimited> folders){}
 
     @PostMapping(path = "/{userId}/folder", consumes = "application/json")
     public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
@@ -48,10 +54,15 @@ public class FolderController{
         folderRepository.save(folder);
     }  
 
-    // @GetMapping("/{userId}/folder")
-    // public ResponseEntity<FolderList> getFolderList(@PathVariable  Long userId){
-
-    // }
+    @GetMapping("/{userId}/folder")
+    public ResponseEntity<FolderList> getFolderList(@PathVariable Long userId){
+        List<Folder> f = folderRepository.findByUserId(userId);
+        List<FolderViewLimited> fl = new ArrayList<>();
+        for (Folder folder : f) {
+            fl.add(new FolderViewLimited(userId, folder.getTitle(), folder.getNumber()));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
+    }
     @GetMapping(path = "/{userId}/folder/{id}")
     public ResponseEntity<FolderView> getFolder(@PathVariable Long userId, @PathVariable Long id){
 
