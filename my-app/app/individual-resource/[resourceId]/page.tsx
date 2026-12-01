@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 
@@ -10,7 +10,7 @@ import Comment from "@/components/Comment";
 import WriteCommentModal from "@/components/WriteCommentModal";
 
 import { useParams, useRouter } from "next/navigation";
-import { getResource, getUser, getSession, putLike, deleteResource } from "../../lib/api.js";
+import { getResource, getUser, getSession, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment,getComments } from "../../lib/api.js";
 
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
@@ -19,14 +19,6 @@ type Review = {
   comment: string;
   likecount: number;
 };
-
-const comments = [
-  { author: "Elijah J.", comment: "This resource has so many cool features, def try it out if you need to find a color palette for your project!!", likecount: 20 },
-  { author: "Lucy D.", comment: "This is my favorite website. Totally recommend!", likecount: 8 },
-  { author: "Sheloine C.", comment: "Great for coming up with ideas for my friend's three marker challenge 👻🟡🖍️", likecount: 6 },
-] as const;
-
-const numReviews = 59;
 
 export default function IndividualResource() {
   const { resourceId } = useParams<{ resourceId: string }>();
@@ -53,16 +45,50 @@ export default function IndividualResource() {
   const [isLiked, setIsLiked] = useState(false);
 
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [reviewCount, setReviewCount] = useState(numReviews);
-  const [visibleComments, setVisibleComments] = useState<Review[]>([...comments]);
+  
+  const [visibleComments, setVisibleComments] = useState<Review[]>([]);
+  const [reviewCount, setReviewCount] = useState(0);
 
-  function addReview(comment: string) {
-    setVisibleComments((current) => [
-      ...current,
-      { author: "You", comment, likecount: 0 },
-    ]);
-    setReviewCount((count) => count + 1);
-    setReviewModalOpen(false);
+  const loadComments = useCallback(async () => {
+    const { data } = await getComments(resourceId);
+    const rows = data.commentId ?? [];
+
+    const loaded = await Promise.all(
+      rows.map(async (row: { userId: number; commentContent: string }) => {
+        const { data: user } = await getUser(row.userId);
+
+        return {
+          author: user.username,
+          comment: row.commentContent,
+          likecount: 0,
+        };
+      })
+    );
+
+    setVisibleComments(loaded);
+    setReviewCount(loaded.length);
+}, [resourceId]);
+
+  async function addReview(comment: string) {
+    try {
+      const { session, userId } = await checkSession();
+
+      if (!session || !userId) {
+        router.push("/account-management/login");
+        return;
+      }
+
+      await postComment(resourceId, {
+        userId: Number(userId),
+        commentContent: comment,
+        parentId: 0,
+      });
+
+      await loadComments();
+      setReviewModalOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not post review.");
+    }
   }
 
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
@@ -73,6 +99,12 @@ export default function IndividualResource() {
       return { session: false };
     }
   };
+
+  useEffect(() => {
+    loadComments().catch((err) => {
+      setError(err instanceof Error ? err.message : "Could not load reviews.");
+    });
+  }, [loadComments]);
 
   useEffect(() => {
     let cancelled = false;
@@ -97,6 +129,25 @@ export default function IndividualResource() {
         setTitle(resource.title);
         setPrice(resource.price);
 
+        try {
+          const { session, userId } = await checkSession();
+
+          if (session && userId) {
+            const { data: liked } = await getUserLikeStatus(resourceId, userId);
+            if (!cancelled) setIsLiked(liked);
+          } else if (!cancelled) {
+            setIsLiked(false);
+          }
+        } catch (err) {
+          console.error("Could not load like status:", err);
+        }
+
+        try {
+          const { data: likeCount } = await getLikeCount(resourceId);
+          if (!cancelled) setLikes(likeCount);
+        } catch (err) {
+          console.error("Could not load like count:", err);
+        }
       } catch (err) {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to load resource");
@@ -112,36 +163,24 @@ export default function IndividualResource() {
   }, [resourceId]);
 
   const handleLike = async () => {
-  if (loading) return;
-
-  const nextLiked = !isLiked;
-    let updatedOptimistically = false;
+    if (loading) return;
 
     setError("");
     setLoading(true);
 
     try {
-      const { session } = await checkSession();
+      const { session, userId } = await checkSession();
 
-      if (!session) {
+      if (!session || !userId) {
         router.push("/account-management/login");
         return;
       }
 
-      setIsLiked(nextLiked);
-      setLikes((count) => count + (nextLiked ? 1 : -1));
-      updatedOptimistically = true;
+      const { data: newLikeCount } = await toggleLike(resourceId, userId);
 
-      const { data: newLikeCount } = await putLike(resourceId, nextLiked);
+      setIsLiked((current) => !current);
       setLikes(newLikeCount);
     } catch (err) {
-      console.error("Like request failed:", err);
-
-      if (updatedOptimistically) {
-        setIsLiked(!nextLiked);
-        setLikes((count) => count + (nextLiked ? -1 : 1));
-      }
-
       setError(err instanceof Error ? err.message : "Could not update like.");
     } finally {
       setLoading(false);
@@ -167,6 +206,17 @@ const handleDelete = async () => {
   } finally {
     setLoading(false);
   }
+};
+
+const handleLeaveReview = async () => {
+  const { session } = await checkSession();
+
+  if (!session) {
+    router.push("/account-management/login");
+    return;
+  }
+
+  setReviewModalOpen(true);
 };
 
   return <div className="mx-auto max-w-5xl px-4 py-6">
@@ -270,12 +320,12 @@ const handleDelete = async () => {
       <div className="flex flex-col mb-10">
         <h2 className="text-black font-bold">WHAT PEOPLE ARE SAYING</h2>
         <div className="my-4 flex flex-row justify-between align-items">
-          <p className="underline text-black mt-1">{numReviews} reviews</p>
+          <p className="underline text-black mt-1">{reviewCount} reviews</p>
           <button
             type="button"
-            onClick={() => setReviewModalOpen(true)}
+            onClick={handleLeaveReview}
             className="cursor-pointer rounded-sm border border-solid px-6 py-2 text-black"
-            >
+          >
             Leave a review 🖉
           </button>
         </div>
