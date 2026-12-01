@@ -137,10 +137,10 @@ public class ResourceController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
-    // count, 404 if no such resource
-    @PostMapping("/{id}/validateLink/toggle")
-    public ResponseEntity<Long> validateResourceLink(@PathVariable("id") Long id, @PathVariable Long userId) {
+    // POST /resource/{resourceId}/validate-link/toggle -> 200 { "validateLink":
+    // true/false } | 404 (false by default)
+    @PostMapping("/{resourceId}/validate-link/toggle")
+    public ResponseEntity<ValidateLinkBody> toggleValidateLink(@PathVariable("resourceId") Long resourceId) {
         Optional<Resource> found = resourceRepository.findById(resourceId);
         if (found.isEmpty()) {
             return ResponseEntity.notFound().build();
