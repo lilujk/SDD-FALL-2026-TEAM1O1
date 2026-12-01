@@ -7,6 +7,11 @@ type WriteCommentModalProps = {
   onClose: () => void;
 };
 
+/* 
+ * Creates a structure for the user to write a review for a resource.
+ * This component is in the form of a modal with a textarea.
+ * The individual resource page handles saving the comment and opening/closing the modal.
+ */
 export default function WriteCommentModal({
   onSubmit,
   onClose,

@@ -4,15 +4,16 @@ import landingbackground from '../../public/holographic-rainbow2.jpg'
 import ResourceTag from '../../components/ResourceTag';
 import Link from 'next/link';
 
+// A preset list of featured topics for new users to browse, in case they are unsure where to start 
 const FeaturedTopicsTags = [
   <ResourceTag key="1" name="Watercolor" type="medium" />,
   <ResourceTag key="2" name="Fish" type="topical" />,
   <ResourceTag key="3" name="Oil" type="medium" />,
-  <ResourceTag key="4" name="Epilepsy" type="warning" />,
+  <ResourceTag key="4" name="Landscape" type="topical" />,
   <ResourceTag key="5" name="Graphite" type="medium" />,
   <ResourceTag key="6" name="Architecture" type="topical" />,
   <ResourceTag key="7" name="Project Hail Mary" type="topical" />,
-  <ResourceTag key="8" name="Body Horror" type="warning" />,
+  <ResourceTag key="8" name="Free" type="price" />,
 ];
 
 export default function Home() {
@@ -36,6 +37,8 @@ export default function Home() {
       <h1 className="text-6xl text-black">Featured Topics</h1>
       <p className="pt-2 text-2xl text-black">Here is a list of tags that our community members decide weekly should be focused.</p>
       
+      {/* The preset list of featured topics is hard coded, but can be edited above 
+          There are three rows of the featured tags, just for fun */}
       <div className="flex flex-row flex-wrap pt-10 items-center justify-center">
         <div className="w-1/2 overflow-hidden py-6">
           <div className="relative flex overflow-x-hidden">
@@ -75,9 +78,23 @@ export default function Home() {
           </div>
         </div>
       </div>
-
     </div>
 
+    <div className="p-20">
+      <Link
+        href="../news"
+        className="group mx-auto mt-10 block w-5/6 border-y-4 border-double border-black bg-pink-100 px-4 py-3 text-center hover:bg-pink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        <h1 className="hover:font-serif text-6xl font-black tracking-tight text-black group-hover:underline">
+          Recent News
+        </h1>
+        <p className="mt-1 border-t border-black pt-1 text-2xl italic text-black">
+          Today's headlines, hot off the press
+        </p>
+      </Link>
+    </div>
+
+    {/* Informational blurb */}
     <div className="flex flex-row items-center justify-center pt-16 pr-16 pl-16 pb-20 m-10">
       <div className="w-1/2 flex flex-col items-center justify-center">
         <h1 className="text-6xl text-black">Join Us!</h1>

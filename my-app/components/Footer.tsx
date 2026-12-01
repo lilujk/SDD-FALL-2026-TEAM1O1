@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+// The component is storing the Footer used across all pages of our site
 export default function Footer() {
     return (
         <footer className="w-full border-t border-black/10 bg-pink-200 text-black">
@@ -26,8 +27,6 @@ export default function Footer() {
                         <Link className="hover:text-pink-600" href="/account-management/login">Account</Link>
                     </div>
                 </div>
-        
-                
             </div>
         </footer>
     );

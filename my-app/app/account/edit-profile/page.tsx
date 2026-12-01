@@ -1,0 +1,132 @@
+"use client"
+
+import { useEffect, useState, type FormEvent} from "react";
+import { useRouter } from "next/navigation";
+import AccountNavBar from "@/components/AccountNavBar";
+import { getSession, getUser, updateUserProfile } from "../../lib/api.js";
+
+export default function EditProfile() {
+   const [username, setUsername] = useState("");
+   const [email, setEmail] = useState("");
+   const [bio, setBio] = useState("");
+   const [loading, setLoading] = useState(false);
+   const [checkingProfile, setCheckingProfile] = useState(true);
+   const [error, setError] = useState("");
+   const [userId, setUserId] = useState<string | null>(null);
+
+   const router = useRouter();
+
+   useEffect(() => {
+      let cancelled = false;
+
+      async function loadProfile() {
+         try {
+            const { data: session } = await getSession();
+
+            if (!session.session) {
+            router.replace("/account-management/login");
+            return;
+            }
+
+            if (!session.userId) {
+            setError("Could not determine your user ID");
+            return;
+            }
+
+            const { data: user } = await getUser(session.userId);
+            if (cancelled) return;
+
+            setUsername(user.username ?? "");
+            setEmail(user.email ?? "");
+            setBio(user.bio ?? "");
+            setUserId(session.userId);
+         } catch (err) {
+            if (!cancelled) {
+            setError(err instanceof Error ? err.message : "Failed to load profile");
+            }
+         } finally {
+            if (!cancelled) setCheckingProfile(false);
+         }
+      }
+
+      loadProfile();
+
+      return () => {
+         cancelled = true;
+      };
+   }, [router]);
+
+   async function handleSave(event: FormEvent<HTMLFormElement>) {
+      event.preventDefault();
+
+      if (!userId) {
+         setError("Could not determine your user ID");
+         return;
+      }
+
+      setError("");
+      setLoading(true);
+
+      try {
+         const { data: user } = await updateUserProfile(userId, {
+            username,
+            email,
+            bio,
+         });
+
+         router.replace("/account/profile");
+
+      } catch (err) {
+         setError(err instanceof Error ? err.message : "Failed to update profile");
+      } finally {
+         setLoading(false);
+      }
+      }
+
+   if (checkingProfile) return null;
+
+   return (
+      <div className="flex justify-center">
+
+        <form className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8" onSubmit={handleSave}>
+          <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
+            Edit Profile
+          </h1>
+
+          {error && <p className="px-3 text-red-600">{error}</p>}
+  
+          <div>
+            <div className="flex flex-col m-2 mb-5 px-2 mt-3">
+              <p>Username</p>
+              <input name="Username" type="text" className="border-1 border-black-300 rounded-md px-1 py-0.5" value={username} onChange={(event) => setUsername(event.target.value)}></input>
+            </div>
+
+            <div className="flex flex-col m-2 mb-5 px-2 mt-3">
+              <p>Email</p>
+              <input name="Email" type="email" className="border-1 border-black-300 rounded-md px-1 py-0.5" value={email} onChange={(event) => setEmail(event.target.value)}></input>
+            </div>
+
+            <div className="flex flex-col m-2 px-2">
+            <p>Bio</p>
+            <textarea
+              name="Bio"
+              className="border-1 border-black-300 rounded-md px-1 py-0.5 text-base leading-6 h-[100px]"
+              maxLength={1000}
+              value={bio}
+              onChange={(event) => setBio(event.target.value)}
+            />
+            <p className="self-end text-sm text-gray-500" aria-live="polite">
+              {1000 - bio.length} characters remaining
+            </p>
+          </div>
+
+            <div className="flex flex-row">
+               <button type="submit" disabled={loading} className="bg-black text-white text-sm rounded-sm py-1 px-2 ml-3 mb-5 cursor-pointer"> 
+               {loading ? "Saving..." : "Save Changes"}
+               </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    );
+  }

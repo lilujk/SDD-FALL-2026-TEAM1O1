@@ -1,3 +1,4 @@
+// Standard account creation form - requires a username, email and password
 export default function Signup() {
   return (
       <div className="flex justify-center">
