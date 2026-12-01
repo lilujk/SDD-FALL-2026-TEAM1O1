@@ -125,6 +125,7 @@ public class ResourceController {
     }
 
     // helper function to save views
+    @PostMapping(path = "/capture/view")
     public void captureView(Long userId, Long resourceId) {
         History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
                 .orElseGet(() -> new History(userId, resourceId));
@@ -170,7 +171,6 @@ public class ResourceController {
 
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<String> postResource(@RequestBody Resource resource) {
-        // return "TODO: post resource";
         resourceRepository.save(resource);
         return ResponseEntity.status(HttpStatus.CREATED).body("ok");
     }
