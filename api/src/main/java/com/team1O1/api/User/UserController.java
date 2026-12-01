@@ -97,12 +97,9 @@ public class UserController {
 
     //
 
-    // private UserView toView(User r) {
-    // return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
-    // null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
-    // r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(),
-    // r.getCreated());
-    // }
+    private UserView toView(User r) {
+        return new UserView(r.getId(), r.getUsername(), r.getEmail(), r.getPassword(), r.getBio(), r.getCreated());
+    }
 
     // ---------- viewing history ----------
 
@@ -141,30 +138,39 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    // ------------ account editing --------------
+    // ------------ account basics + editing --------------
 
-    // PATCH /{userid} -> 200 with the updated resource, 404 if it doesn't
-    // exist
-    // @PatchMapping(path = "/{userId}", consumes = "application/json")
-    // public ResponseEntity<UserView> updateResource(@PathVariable("id") Long id,
-    // @RequestBody UserPatch patch) {
-    // Optional<User> found = userRepository.findById(id);
-    // if (found.isEmpty()) {
-    // return ResponseEntity.notFound().build();
-    // }
-    // User u = found.get();
+    // post user
+    @PostMapping(path = "", consumes = "application/json")
+    public ResponseEntity<String> postResource(@RequestBody User user) {
+        userRepository.save(user);
+        return ResponseEntity.status(HttpStatus.CREATED).body("ok");
+    }
 
-    // if (patch.username() != null)
-    // u.setUsername(patch.username());
-    // if (patch.email() != null)
-    // u.setEmail(patch.email());
-    // if (patch.password() != null)
-    // u.setPassword(patch.password());
-    // if (patch.bio() != null)
-    // u.setBio(patch.bio());
+    // PATCH/{userid}->200
+    // with the
+    // updated resource,404 if it doesn'texist
+    @PatchMapping(path = "/{userId}", consumes = "application/json")
 
-    // User saved = userRepository.save(u);
-    // return ResponseEntity.ok(toView(saved));
-    // }
+    public ResponseEntity<UserView> updateResource(@PathVariable("id") Long id,
+            @RequestBody UserPatch patch) {
+        Optional<User> found = userRepository.findById(id);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        User u = found.get();
+
+        if (patch.username() != null)
+            u.setUsername(patch.username());
+        if (patch.email() != null)
+            u.setEmail(patch.email());
+        if (patch.password() != null)
+            u.setPassword(patch.password());
+        if (patch.bio() != null)
+            u.setBio(patch.bio());
+
+        User saved = userRepository.save(u);
+        return ResponseEntity.ok(toView(saved));
+    }
 
 }
