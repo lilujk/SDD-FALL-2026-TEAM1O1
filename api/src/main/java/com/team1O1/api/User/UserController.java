@@ -138,6 +138,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
+
     // ------------ account basics + editing --------------
 
     // post user
@@ -172,5 +173,6 @@ public class UserController {
         User saved = userRepository.save(u);
         return ResponseEntity.ok(toView(saved));
     }
-
 }
+
+
