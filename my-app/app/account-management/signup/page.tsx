@@ -1,45 +1,115 @@
-// Standard account creation form - requires a username, email and password
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { postUser } from "../../lib/api.js";
+
 export default function Signup() {
-  return (
-      <div className="flex justify-center">
+  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-        <div className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8">
-          <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
-            Account Sign Up
-          </h1>
-  
-          <div>
-            <div className="flex flex-col m-2 mb-5 px-2 mt-3">
-              <p>Username</p>
-              <input name="Username" type="text" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
-            </div>
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
 
-            <div className="flex flex-col m-2 mb-5 px-2 mt-3">
-              <p>Email</p>
-              <input name="Email" type="email" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
-            </div>
-            
-            <div className="flex flex-col m-2 mb-5 px-2">
-              <p>Password</p>
-              <input name="Password" type="password" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
-            </div>
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
 
-            <div className="flex flex-col m-2 mb-5 px-2">
-              <p>Confirm Password</p>
-              <input name="Confirm Password" type="password" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
-            </div>
-
-            <div className="flex flex-row items-center justify-between">
-              <div className="flex flex-col m-2 mb-5 px-2">
-                <p className="text-sm">Have an account already? <a href="./login" className="underline text-blue-600">Log in</a></p>
-              </div>
-
-              <div className="flex flex-row">
-                <button className="bg-black text-white text-md rounded-sm py-1 px-2 ml-3 mb-5 mr-4 cursor-pointer">Sign Up</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    setLoading(true);
+    try {
+      await postUser({ username, email, password });
+      router.replace("/account-management/login");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create account.");
+    } finally {
+      setLoading(false);
+    }
   }
+
+  return (
+    <div className="flex justify-center">
+      <div className="my-10 mx-8 flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black">
+        <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
+          Account Sign Up
+        </h1>
+
+        <form onSubmit={handleSubmit}>
+          <div className="m-2 mt-3 mb-5 flex flex-col px-2">
+            <label htmlFor="username">Username</label>
+            <input
+              id="username"
+              type="text"
+              required
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              className="rounded-md border border-gray-400 px-1 py-0.5"
+            />
+          </div>
+
+          <div className="m-2 mt-3 mb-5 flex flex-col px-2">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="rounded-md border border-gray-400 px-1 py-0.5"
+            />
+          </div>
+
+          <div className="m-2 mb-5 flex flex-col px-2">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="rounded-md border border-gray-400 px-1 py-0.5"
+            />
+          </div>
+
+          <div className="m-2 mb-5 flex flex-col px-2">
+            <label htmlFor="confirmPassword">Confirm Password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              required
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              className="rounded-md border border-gray-400 px-1 py-0.5"
+            />
+          </div>
+
+          {error && <p className="mx-4 mb-3 text-red-600">{error}</p>}
+
+          <div className="flex items-center justify-between">
+            <p className="m-2 mb-5 px-2 text-sm">
+              Have an account already?{" "}
+              <Link href="/account-management/login" className="text-blue-600 underline">
+                Log in
+              </Link>
+            </p>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mr-4 mb-5 ml-3 cursor-pointer rounded-sm bg-black px-2 py-1 text-white disabled:opacity-50"
+            >
+              {loading ? "Signing Up..." : "Sign Up"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
