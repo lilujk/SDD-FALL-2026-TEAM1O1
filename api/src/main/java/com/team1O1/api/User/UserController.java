@@ -42,7 +42,7 @@ public class UserController {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0, 0);
 
-    public record UserPatch(String username, String email, String password, Integer bio) {
+    public record UserPatch(String username, String email, String password, String bio) {
     }
 
     /**
@@ -98,13 +98,6 @@ public class UserController {
     //
 
     // private UserView toView(User r) {
-    // List<Tagging> taggings = taggingsRepository.findByResourceId(r.getId());
-    // Long[] tagStrings = new Long[taggings.size()];
-    // int i = 0;
-    // for (Tagging t : taggings) {
-    // tagStrings[i++] = t.getTagId();
-    // }
-
     // return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
     // null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
     // r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(),
@@ -148,30 +141,30 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-// ------------ account editing --------------
+    // ------------ account editing --------------
 
-// PATCH /{userid} -> 200 with the updated resource, 404 if it doesn't
-// exist
-// @PatchMapping(path = "/{userId}", consumes = "application/json")
-// public ResponseEntity<UserView> updateResource(@PathVariable("id") Long id,
-// @RequestBody UserPatch patch) {
-// Optional<User> found = userRepository.findById(id);
-// if (found.isEmpty()) {
-// return ResponseEntity.notFound().build();
-// }
-// User u = found.get();
+    // PATCH /{userid} -> 200 with the updated resource, 404 if it doesn't
+    // exist
+    // @PatchMapping(path = "/{userId}", consumes = "application/json")
+    // public ResponseEntity<UserView> updateResource(@PathVariable("id") Long id,
+    // @RequestBody UserPatch patch) {
+    // Optional<User> found = userRepository.findById(id);
+    // if (found.isEmpty()) {
+    // return ResponseEntity.notFound().build();
+    // }
+    // User u = found.get();
 
-// if (patch.username() != null)
-// u.setUsername(patch.username());
-// if (patch.email() != null)
-// u.setE(patch.email());
-// if (patch.link() != null)
-// u.setLink(patch.link());
-// if (patch.free() != null)
-// u.setAccess(patch.free());
+    // if (patch.username() != null)
+    // u.setUsername(patch.username());
+    // if (patch.email() != null)
+    // u.setEmail(patch.email());
+    // if (patch.password() != null)
+    // u.setPassword(patch.password());
+    // if (patch.bio() != null)
+    // u.setBio(patch.bio());
 
-// User saved = userRepository.save(u);
-// return ResponseEntity.ok(toView(saved));
-// }
+    // User saved = userRepository.save(u);
+    // return ResponseEntity.ok(toView(saved));
+    // }
 
-// }
+}
