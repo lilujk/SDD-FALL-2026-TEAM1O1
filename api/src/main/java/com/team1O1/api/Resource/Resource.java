@@ -36,6 +36,10 @@ public class Resource {
     @Column(name = "approved", nullable = false, columnDefinition = "BINARY(1)")
     private Boolean approved = false; // binary(1), '0' / '1'
 
+     @Convert(converter = Resource.BinaryBooleanConverter.class)
+    @Column(name = "live", nullable = false, columnDefinition = "BINARY(1)")
+    private Boolean live = false; // binary(1), '0' / '1'
+
     /**
      * Access type: 0 free, 1 free registration required, 2 paid subscription, 3
      * paid individual page.
@@ -54,6 +58,7 @@ public class Resource {
         this.userId = userId;
         this.description = description;
         this.link = link;
+        this.live = true;
         this.approved = approved;
         this.access = access;
         this.created = LocalDateTime.now();
