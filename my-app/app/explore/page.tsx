@@ -5,7 +5,7 @@ import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import Link from 'next/link';
 
-import {getTagResources, getAuthorResources, getResource}  from "../lib/api.js";
+import {getResourceSearch, getResource}  from "../lib/api.js";
 import FormCheckboxInput from "@/components/FormCheckbox.js";
 import { PassThrough } from "stream";
 
@@ -27,15 +27,15 @@ function isNotFound(err: any) {
   return err?.response?.status === 404 || err?.status === 404;
 }
 
-
 /* This page sets up the heart of the site; this is where users will be able to search for resources
    that fit what they are looking to learn more about. Users will be able to do a simple search or
    an advanced search which allows the user to search by title, author, tags, warnings, and more.
  *  */
 export default function Explore({}) {
-  const [tagName, setTagName] = useState("");
-  const [author, setAuthor] = useState("");
-  const [title, setTitle] = useState("");
+  const [tagNamesQ, setTagNamesQ] = useState("");
+  const [authorQ, setAuthorQ] = useState("");
+  const [titleQ, setTitleQ] = useState("");
+  const [generalSearchQ, setGeneralSearchQ] = useState("");
   const [resourceIds, setResourceIds] = useState([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(false);
@@ -46,56 +46,56 @@ export default function Explore({}) {
   // This function sets up how each type of search is carried out (which functions are used)
   async function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const tag = tagName.trim();
-    const authorQ = author.trim();
-    const titleQ = title.trim();
-    if (!tag && !author! && !title!) return;
+    // const tagsQ = tagNames.trim();
+    // const authorQ = author.trim();
+    // const titleQ = title.trim();
+    // const generalQ = generalSearch.trim();
+
+    setTagNamesQ(tagNamesQ.trim());
+    setAuthorQ(authorQ.trim());
+    setTitleQ(titleQ.trim());
+    setGeneralSearchQ(generalSearchQ.trim());
+
+    if (!tagNamesQ && !authorQ && !titleQ && !generalSearchQ) return;
 
     setLoading(true);
     setError("");
 
     try {
-      const ids: Id[] = [];
 
-      try {
-        if (tag) {
-          const {data } = await getTagResources(tag);
-          ids.push(...(data.resourceIds ?? []));
-        }
-      } catch (e1) {
-        if (!isNotFound(e1)) {
-          throw e1
-        }
+      let ids: Id[] = [];
+      let gids: Id[] = [];
+
+      if (tagNamesQ || authorQ || titleQ) {
+        const { data } = await getResourceSearch({
+          title: titleQ,
+          author: authorQ,
+          tags: tagNamesQ,
+        });
+
+        ids = data;
       }
 
-      try {
-        if (authorQ) {
-        const { data } = await getAuthorResources(authorQ);
-        ids.push(...(data.resourceIds ?? []));
-        }
-      } catch (e2) {
-        if (!isNotFound(e2)) {
-          throw e2
-        }
+      if (generalSearchQ) {
+        const [byTitle, byAuthor, byTags] = await Promise.all([
+          getResourceSearch({ title: generalSearchQ, author: "", tags: "" }),
+          getResourceSearch({ title: "", author: generalSearchQ, tags: "" }),
+          getResourceSearch({ title: "", author: "", tags: generalSearchQ }),
+        ]);
+
+        gids = [...byTitle.data, ...byAuthor.data, ...byTags.data];
       }
-      
 
-      const uniqueIds = Array.from(new Set(ids.map(String)));
 
-      // if (titleQ) {
-      //   const { data } = await getTitleResources(titleQ);
-      //   ids.push(...(data.resourceIds ?? []));
-      // }
-
+      const uniqueIds = Array.from(new Set([...ids, ...gids]));
       const fetchedResources = await Promise.all(
-        uniqueIds.map(async (id: number | string) => {
+        uniqueIds.map(async (id) => {
           const { data } = await getResource(id);
           return { ...data, id: data.id ?? id };
         })
       );
 
       setResources(fetchedResources);
-
     } catch (err) {
       console.error(err);
       setError("Something went wrong while searching.");
@@ -110,21 +110,29 @@ export default function Explore({}) {
     <div className="flex flex-col items-end">
       {/* Simple search bar */}
       <div className="flex flex-col m-2 mt-5">
-        <div className="relative">
-          <input
-            name="Search"
-            type="search"
-            placeholder="Explore Resources"
-            className="border border-black text-black placeholder:text-black rounded-sm px-2 py-0.5 pr-9 min-w-175"
-          />
+      <form onSubmit={handleSearch} className="relative">
+        <input
+          name="Search"
+          type="search"
+          placeholder="Explore Resources"
+          value={generalSearchQ}
+          onChange={(e) => setGeneralSearchQ(e.target.value)}
+          className="border border-black text-black placeholder:text-black rounded-sm px-2 py-0.5 pr-9 min-w-175"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+        >
           <img
             src="/search.png"
             alt=""
             aria-hidden="true"
-            className="absolute right-2 top-1/2 h-5 w-5 -translate-y-1/2 object-contain"
+            className="h-5 w-5 object-contain"
           />
-        </div>
-      </div>
+        </button>
+      </form>
+    </div>
 
       {/* Advanced search bar */}
       <div className="flex w-full flex-row items-start gap-5">
@@ -142,8 +150,8 @@ export default function Explore({}) {
                 <p>Resource Title</p>
                 <input
                   name="Resource Title"
-                  value = {title}
-                  onChange={(e) => setTitle(e.target.value)}
+                  value = {titleQ}
+                  onChange={(e) => setTitleQ(e.target.value)}
                   className="border-1 border-black-300 rounded-md px-1 py-0.5"
                 />
               </div>
@@ -152,8 +160,8 @@ export default function Explore({}) {
                 <p>Resource Author</p>
                 <input
                   name="Resource Author"
-                  value = {author}
-                  onChange={(e) => setAuthor(e.target.value)}
+                  value = {authorQ}
+                  onChange={(e) => setAuthorQ(e.target.value)}
                   className="border-1 border-black-300 rounded-md px-1 py-0.5"
                 />
               </div>
@@ -162,11 +170,12 @@ export default function Explore({}) {
                 <p>Include Tag(s)</p>
                 <input
                   name="Include Tag(s)"
-                  value={tagName}
-                  onChange={(e) => setTagName(e.target.value)}
+                  value={tagNamesQ}
+                  onChange={(e) => setTagNamesQ(e.target.value)}
                   className="border-1 border-black-300 rounded-md px-1 py-0.5"
                 />
               </div>
+              <p className="text-sm text-slate-500 pb-2 pl-2">* Must be a comma separated list, no spaces</p>
 
               <div className="flex flex-row">
                 <button
