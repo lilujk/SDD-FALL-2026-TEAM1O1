@@ -151,9 +151,7 @@ public class ResourceController {
         ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
                 null /* warnings */, rsc.getAccess(), null /* mediums */, rsc.getDescription(),
                 rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getCreated());
-        if (r.get().getUserId() != null) {
-            captureView(r.get().getUserId(), id);
-        }
+
         return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
 
