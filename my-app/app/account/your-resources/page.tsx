@@ -42,12 +42,13 @@ export default function YourResources() {
       dialogRef.current?.showModal();
    };
 
+   // The dialog gives the user the option to close without action (not validating)
    const closeDialog = () => {
    if (validating) return;
    dialogRef.current?.close();
    };
 
-   
+   // This handles the validation by sending a post request if a resource is validated
    const handleValidate = async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (dialogResourceId === null) return;
@@ -83,6 +84,7 @@ export default function YourResources() {
 
    (async () => {
       try {
+         //Ensures the user is logged in
          const { session, userId } = await checkSession();
          if (cancelled) return;
 
@@ -104,6 +106,7 @@ export default function YourResources() {
          })
          );
 
+         // Fetches all resources produced by the given user and populates the variable
          if (!cancelled) {
             setResources(fetchedResources);
 
@@ -131,22 +134,7 @@ export default function YourResources() {
    };
    }, [router]);
 
-  const handleLogout = async(e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await postLogout();
-      router.replace("/home");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed");
-    } finally {
-      setLoading(false);
-    }
-
-  }
-
+  // Ensures the session is loaded before the page
   if (checkingSession) return null;
 
   return (
