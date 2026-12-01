@@ -66,7 +66,7 @@ public class ResourceController {
 
         return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
                 null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
-                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(), r.getCreated());
+                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(), r.getValidateLink(), r.getCreated());
     }
 
     @Autowired
@@ -93,6 +93,7 @@ public class ResourceController {
             @JsonProperty("link") String link,
             @JsonProperty("thumbnail") String thumbnail,
             @JsonProperty("approved") boolean approved,
+            @JsonProperty("validateLink") boolean validateLink,
             @JsonProperty("created") LocalDateTime created) {
     }
 
@@ -102,6 +103,9 @@ public class ResourceController {
 
     /** Body of POST /resource/{id}/like. Temporary until login is wired up. */
     public record LikeRequest(Long userId) {
+    }
+
+    public record ValidateLinkBody(Boolean validateLink) {
     }
 
     // --- Helper Function to turn Resource to ResourceView ---
@@ -151,7 +155,8 @@ public class ResourceController {
 
         ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
                 null /* warnings */, rsc.getAccess(), null /* mediums */, rsc.getDescription(),
-                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getCreated());
+                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getValidateLink(),
+                rsc.getCreated());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
@@ -266,6 +271,15 @@ public class ResourceController {
         }
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }
+
+    // // like count
+    // @GetMapping("/{id}")
+    // public int getLikeCount(@PathVariable("id") Long id) {
+    // if (!resourceRepository.existsById(id)) {
+    // return ResponseEntity.notFound().build();
+    // }
+
+    // }
 
     @PostMapping("/{resourceId}/save")
     public ResponseEntity<String> saveResource(@PathVariable("resourceId") Long id,
