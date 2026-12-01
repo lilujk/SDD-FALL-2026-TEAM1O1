@@ -10,7 +10,7 @@ import Comment from "@/components/Comment";
 import WriteCommentModal from "@/components/WriteCommentModal";
 
 import { useParams, useRouter } from "next/navigation";
-import { getResource, getUser, getSession, putLike, deleteResource } from "../../lib/api.js";
+import { getResource, getUser, getSession, putLike, deleteResource, postUserResourceHistory, captureView } from "../../lib/api.js";
 
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
@@ -85,6 +85,16 @@ export default function IndividualResource() {
 
         console.log(resource);
         console.log(user);
+
+        try {
+          const { session, userId } = await checkSession();
+          if (session && userId) {
+            await captureView(userId, resourceId);
+            // await postUserResourceHistory(userId, resourceId);
+          }
+        } catch (err) {
+          console.error("Could not record resource history:", err);
+        }
 
         setTitle(resource.title);
         setDescription(resource.description);
