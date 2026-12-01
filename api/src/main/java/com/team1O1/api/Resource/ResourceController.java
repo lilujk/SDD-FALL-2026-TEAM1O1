@@ -57,16 +57,16 @@ public class ResourceController {
     private HistoryRepository historyRepository;
 
     private ResourceView toView(Resource r) {
-    	List<Tagging> taggings = taggingsRepository.findByResourceId(r.getId());
-    	Long[] tagStrings = new Long[taggings.size()];
-    	int i = 0;
-    	for (Tagging t : taggings) {
-    		tagStrings[i++] = t.getTagId();
-    	}
-    	
-    	return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
-    		null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
-    		r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(), r.getCreated());
+        List<Tagging> taggings = taggingsRepository.findByResourceId(r.getId());
+        Long[] tagStrings = new Long[taggings.size()];
+        int i = 0;
+        for (Tagging t : taggings) {
+            tagStrings[i++] = t.getTagId();
+        }
+
+        return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
+                null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
+                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(), r.getCreated());
     }
 
     @Autowired
@@ -106,8 +106,10 @@ public class ResourceController {
 
     // --- Helper Function to turn Resource to ResourceView ---
     // private ResourceView toView(Resource r) {
-    //     return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), r.getDescription(),
-    //             r.getLink(), Boolean.TRUE.equals(r.getApproved()), r.getAccess(), r.getCreated());
+    // return new ResourceView(r.getId(), r.getTitle(), r.getUserId(),
+    // r.getDescription(),
+    // r.getLink(), Boolean.TRUE.equals(r.getApproved()), r.getAccess(),
+    // r.getCreated());
     // }
     // ========================= Routes ========================================
 
@@ -122,27 +124,35 @@ public class ResourceController {
                 .toList();
     }
 
+    // helper function to save views
+    private void captureView(Long userId, Long resourceId) {
+        History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
+                .orElseGet(() -> new History(userId, resourceId));
+        h.setViewed(LocalDateTime.now());
+        historyRepository.save(h);
+    }
+
     // find by id ****OLD
     @GetMapping(path = "/{id}")
     public ResponseEntity<ResourceView> getResource(@PathVariable Long id) {
-    Optional<Resource> r = resourceRepository.findById(id);
-    if (r.isEmpty()) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
-    }
-    Resource rsc = r.get();
+        Optional<Resource> r = resourceRepository.findById(id);
+        if (r.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+        Resource rsc = r.get();
 
-    List<Tagging> taggings = taggingsRepository.findByResourceId(rsc.getId());
-	Long[] tagStrings = new Long[taggings.size()];
-	int i = 0;
-	for (Tagging t : taggings) {
-		tagStrings[i++] = t.getTagId();
-	}
+        List<Tagging> taggings = taggingsRepository.findByResourceId(rsc.getId());
+        Long[] tagStrings = new Long[taggings.size()];
+        int i = 0;
+        for (Tagging t : taggings) {
+            tagStrings[i++] = t.getTagId();
+        }
 
-    ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
-    		null /* warnings */, rsc.getAccess(), null /* mediums */, rsc.getDescription(),
-    		rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getCreated());
-            if (r.get().getUserId() != null) {
-            recordView(r.get().getUserId(), id);
+        ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
+                null /* warnings */, rsc.getAccess(), null /* mediums */, rsc.getDescription(),
+                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getCreated());
+        if (r.get().getUserId() != null) {
+            captureView(r.get().getUserId(), id);
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
@@ -243,12 +253,6 @@ public class ResourceController {
      * Adds the resource to the user's history, or moves it to the top if it's
      * already there.
      */
-    private void recordView(Long userId, Long resourceId) {
-        History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
-                .orElseGet(() -> new History(userId, resourceId));
-        h.setViewed(LocalDateTime.now());
-        historyRepository.save(h);
-    }
 
     // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
     // count, 404 if no such resource

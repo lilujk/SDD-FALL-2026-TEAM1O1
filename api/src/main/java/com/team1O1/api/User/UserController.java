@@ -80,12 +80,14 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
-    @GetMapping(path = "{userId}/folder/{id}")
-    public List<Long> getfolder(@PathVariable("id") Long id, @PathVariable ("userId") Long userId) {
-        return savedRepository.findByUserId(userId).stream()
-                .map(SavedResource::getResourceId)
-                .toList();
-    }
+    // @GetMapping(path = "{userId}/folder/{id}")
+    // public List<Long> getfolder(@PathVariable("id") Long id, @PathVariable ("userId") Long userId) {
+    //     return savedRepository.findByUserId(userId).stream()
+    //             .map(SavedResource::getResourceId)
+    //             .toList();
+    // }
+
+    //
 
     // ---------- viewing history ----------
 
@@ -121,7 +123,6 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-    //------------ saved resources ----------------------
     
 
 }

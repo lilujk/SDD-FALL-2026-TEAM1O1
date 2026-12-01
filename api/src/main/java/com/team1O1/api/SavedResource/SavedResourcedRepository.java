@@ -8,6 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SavedResourcedRepository extends JpaRepository<SavedResource, Long>  {
       // Find a taggin by tag Id
-    List<SavedResource> findByUserId(Long userId);
+    List<SavedResource> findByUserIdAndFolderId(Long userId, Long folderId);
     // Find all taggings with a specific resource ID
 }

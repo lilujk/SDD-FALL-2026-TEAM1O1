@@ -3,7 +3,13 @@ package com.team1O1.api.Folder;
 import java.time.LocalDateTime;
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.team1O1.api.Resource.ResourceRepository;
+import com.team1O1.api.SavedResource.SavedResource;
+import com.team1O1.api.SavedResource.SavedResourcedRepository;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 /*
 Routes:
@@ -17,31 +23,35 @@ POST     /user/{uid}/folder
 @RestController
 @RequestMapping ("/user")
 public class FolderController{
+    @Autowired
+    private FolderRepository folderRepository;
+    @Autowired
+    private SavedResourcedRepository savedRepository;
 
     private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0, 0);
 
 
     /** Folder. contents: IDs of the saved resources. created: seconds since the Unix epoch. */
     public record FolderView(
-            @JsonProperty("ID") Integer id,
-            Integer creator,
+            @JsonProperty("ID") Long id,
             String title,
-            List<Integer> contents,
+            List<Long> contents,
             LocalDateTime created) {}
 
-    // @PostMapping(path = "/{userId}/folder", consumes = "application/json")
-    // public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
+    @PostMapping(path = "/{userId}/folder", consumes = "application/json")
+    public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
+        folderRepository.save(folder);
+    }  
+    @GetMapping(path = "/{userId}/folder/{id}")
+    public ResponseEntity<FolderView> getFolder(@PathVariable Long userId, @PathVariable Long id){
 
-    // }  
-    // @GetMapping(path = "/{userId}/folder/{id}")
-    // public void getFolder(@PathVariable int userId, @PathVariable int id){
-    //     // TODO: implement
-    //     // return List.of(
-    //     //         new FolderView(1, 123, "Midterm prep" List.of(1, 2), NOW ),
-    //     //         new FolderView(2, 123, "Read later",  List.of(3), NOW ));
-
+        // TODO: implement
+        Folder f = folderRepository.findById(id);
+        List<Long> saved = savedRepository.findByUserIdAndFolderId(userId, id).stream().map(SavedResource::getResourceId).toList();
+        FolderView fv = new FolderView(f.getId(),f.getTitle(),saved,f.getCreated());
+        return ResponseEntity.status(HttpStatus.OK).body(fv);
    
-    // } 
+    } 
 
     @PatchMapping(path = "/{userId}/folder/{id}")
     public void updateFolder(@PathVariable int userId, @PathVariable int id){
