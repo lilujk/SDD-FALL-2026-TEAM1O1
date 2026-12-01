@@ -58,6 +58,8 @@ export default function IndividualResource() {
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
+  const [canDelete, setCanDelete] = useState(false);
+
   // This is used for the comment-writing modal- keeping track of whether it is currently on screen or not
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   
@@ -145,6 +147,12 @@ export default function IndividualResource() {
 
         try {
           const { session, userId } = await checkSession();
+          if (cancelled) return;
+
+          setCanDelete(
+            session && !!userId && String(userId) === String(resource.userId)
+          );
+
           if (session && userId) {
             await captureView(userId, resourceId);
           }
@@ -272,15 +280,17 @@ const handleLeaveReview = async () => {
     <Link href="/explore" className="text-black py-2 px-5 border-1 border-solid rounded-sm">← Back to search</Link>
     {error && <p className="text-red-600">{error}</p>}
     {/* Delete resource button */}
-    <button
-      type="button"
-      onClick={handleDelete}
-      disabled={loading}
-      aria-label="Delete resource"
-      className="h-8 w-8 cursor-pointer disabled:opacity-50"
-    >
-      <img src="/trash.png" alt="" className="h-full w-full object-contain" />
-    </button>
+    {canDelete && (
+      <button
+        type="button"
+        onClick={handleDelete}
+        disabled={loading}
+        aria-label="Delete resource"
+        className="h-8 w-8 cursor-pointer disabled:opacity-50"
+      >
+        <img src="/trash.png" alt="" className="h-full w-full object-contain" />
+      </button>
+    )}
   </div>
 
   <div className="mt-6 h-64 rounded-xl overflow-hidden bg-neutral-900">
@@ -391,7 +401,6 @@ const handleLeaveReview = async () => {
             />
           ))}
         </div>
-        <button className="w-fit self-center mt-4 text-black py-2 px-8 border-1 border-solid rounded-sm cursor-pointer">Load more reviews</button>
       </div>
     </div>
   </div>
