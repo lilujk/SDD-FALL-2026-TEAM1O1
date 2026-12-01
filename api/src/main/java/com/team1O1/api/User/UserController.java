@@ -84,7 +84,7 @@ public class UserController {
         }
         UserView user = new UserView(u.get().getId(), u.get().getUsername(), u.get().getEmail(), u.get().getPassword(),
                 u.get().getBio(), LocalDateTime.now());
-        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+        return ResponseEntity.ok(user);
     }
 
     // @GetMapping(path = "{userId}/folder/{id}")
@@ -145,7 +145,7 @@ public class UserController {
     // updated User,404 if it doesn'texist
     @PatchMapping(path = "/{userId}", consumes = "application/json")
 
-    public ResponseEntity<UserView> updateUser(@PathVariable("id") Long id,
+    public ResponseEntity<UserView> updateUser(@PathVariable("userId") Long id,
             @RequestBody UserPatch patch) {
         Optional<User> found = userRepository.findById(id);
         if (found.isEmpty()) {

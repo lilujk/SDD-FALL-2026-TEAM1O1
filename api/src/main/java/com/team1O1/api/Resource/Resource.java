@@ -40,6 +40,8 @@ public class Resource {
     @Column(name = "live", nullable = false, columnDefinition = "BINARY(1)")
     private Boolean live = false; // binary(1), '0' / '1'
 
+    @Column(name = "validate_link", nullable = false, columnDefinition = "TINYINT(1) DEFAULT 0")
+    private Boolean validateLink = false;
     /**
      * Access type: 0 free, 1 free registration required, 2 paid subscription, 3
      * paid individual page.
@@ -111,6 +113,14 @@ public class Resource {
 
     public void setApproved(Boolean approved) {
         this.approved = approved;
+    }
+
+    public Boolean getValidateLink() {
+        return validateLink;
+    }
+
+    public void setValidateLink(Boolean validateLink) {
+        this.validateLink = validateLink;
     }
 
     public Integer getAccess() {
