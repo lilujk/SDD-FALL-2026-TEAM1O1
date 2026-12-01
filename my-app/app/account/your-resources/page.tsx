@@ -19,6 +19,7 @@ type Resource = {
   price?: string;
 };
 
+// This page helps a user keep track of and manage any resources they have personally shared
 export default function YourResources() {
   const router = useRouter();
 
@@ -28,11 +29,13 @@ export default function YourResources() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [validatedResources, setValidatedResources] = useState<Record<string, boolean>>({});
 
+  // Some variables for handling the resource link checks
    const [dialogResourceId, setDialogResourceId] = useState<number | string | null>(null);
    const [validating, setValidating] = useState(false);
    const [dialogError, setDialogError] = useState("");
    const dialogRef = useRef<HTMLDialogElement>(null);
 
+   // Dialog is used to provide context to the user for the resource link checks
    const openDialog = (id: number | string) => {
       setDialogError("");
       setDialogResourceId(id);
@@ -44,6 +47,7 @@ export default function YourResources() {
    dialogRef.current?.close();
    };
 
+   
    const handleValidate = async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (dialogResourceId === null) return;

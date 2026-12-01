@@ -28,6 +28,7 @@ type Resource = {
   viewed: string;
 };
 
+// Resource history keeps track of all of the resources a user has viewed recently
 export default function ResourceHistory() {
   const router = useRouter();
 
@@ -35,25 +36,28 @@ export default function ResourceHistory() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [resources, setResources] = useState<Resource[]>([]);
 
+  // This function is used to format the timestamp of the viewing for each resource
   function formatViewed(viewed: string) {
-  const date = new Date(viewed);
+    const date = new Date(viewed);
 
-  if (Number.isNaN(date.getTime())) return viewed;
+    if (Number.isNaN(date.getTime())) return viewed;
 
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-}
+    return new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
+  }
 
+  // On page load, fetch the resources that this user has viewed recently (top 20 most recent)
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
+        // Ensure the user is signed in; otherwise, redirect them to log in
         const { data: sessionData } = await getSession();
         if (cancelled) return;
 
@@ -68,8 +72,11 @@ export default function ResourceHistory() {
           return;
         }
 
+        // Fetch the user's resource history from the database
         const { data: historyItems } = await getUserResourceHistory(userId);
 
+        // For each resource retrieved, use the resource id and the viewing time
+        // Skip any resources that have since been deleted
         const historyResources = (
           await Promise.all(
             (historyItems as HistoryItem[]).map(async (item) => {
@@ -123,10 +130,12 @@ export default function ResourceHistory() {
         <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
           {error && <p className="text-red-600">{error}</p>}
 
+          {/* If the user hasn't yet viewed any resources, display this message */}
           {!error && resources.length === 0 && (
             <p className="text-black">You haven’t viewed any resources yet.</p>
           )}
 
+          {/* Display each resource from the viewing history - they should be ordered most recent to least */}
           {resources.map((resource) => {
             const tags = [
               ...(resource.tags ?? []),
@@ -137,6 +146,7 @@ export default function ResourceHistory() {
               ...(resource.warnings ?? []),
             ];
 
+            {/* Use resource listing cards to display the viewing history */}
             return (
               <div key={`${resource.id}-${resource.viewed}`}>
                 <p className="text-sm text-gray-600 mb-1">

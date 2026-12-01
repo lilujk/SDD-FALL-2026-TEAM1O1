@@ -9,7 +9,9 @@ import { useParams, useRouter } from "next/navigation";
 
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
+// Form for updating details regarding a specific resource
 export default function EditResource() {
+  // Variables to save the current details for the resource
   const [description, setDescription] = useState("");
   const [selectedPrice, setSelectedPrice] = useState("");
   const priceOptions = ["Free", "Freemium", "Premium"];
