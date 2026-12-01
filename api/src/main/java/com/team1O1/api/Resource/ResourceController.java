@@ -252,6 +252,17 @@ public class ResourceController {
                 .toList();
     }
 
+    public record Search (
+        String title,
+        String author,
+        String tag
+    ){}
+
+    // @GetMapping("/search")
+    // public List<Long> searchResources(@RequestBody Search search){
+    //     return {};
+    // }
+
     /**
      * Adds the resource to the user's history, or moves it to the top if it's
      * already there.
@@ -272,12 +283,16 @@ public class ResourceController {
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }
 
-    // // like count
-    // @GetMapping("/{id}")
-    // public int getLikeCount(@PathVariable("id") Long id) {
-    // if (!resourceRepository.existsById(id)) {
-    // return ResponseEntity.notFound().build();
-    // }
+    // like count
+    @GetMapping("/{id}/like/{userId}")
+    public ResponseEntity<Boolean> getLike(@PathVariable("id") Long id, @PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(resourceLikeRepository.existsByResourceIdAndUserId(id,userId));
+    }
+
+    @GetMapping("/{id}/like")
+    public ResponseEntity<Long> getLikeCount(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
+    }
 
     // }
 

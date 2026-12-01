@@ -3,6 +3,7 @@ package com.team1O1.api.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -39,9 +40,13 @@ public class TagController {
     @Autowired
     private TaggingsRepository taggingsRepository;
 
-    // post tag
-
     // post list of tags
-
+    // add request body definition
+    @PostMapping("") 
+    public ResponseEntity<String> sendTags(@RequestBody String tag){
+        List<String> tagList = Arrays.asList(tag.split(",", -1));
+        
+        return ResponseEntity.status(HttpStatus.OK).body("temp");
+    }
     //
 }
