@@ -14,6 +14,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
+  // This function is used to check/verify that a user is signed in
   const checkSession = async(): Promise<boolean> => {
     try {
       const { data } = await getSession();

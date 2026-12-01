@@ -7,29 +7,45 @@ const api = axios.create({
   withCredentials: true,
 });
 
+// USER AUTHENTICATION ROUTES
 export const postLogin = (username, password) => api.post("/login", { "username": username, "password": password});
 export const postLogout = () => api.post("/logout");
+export const postUser = (user) => api.post("/user", user);
 export const getSession = () => api.get("/session");
 
+// USER PROFILE ROUTES
 export const getUser = (userID) => api.get(`/user/${userID}`);
 export const updateUserProfile = (userID, changes) => api.patch(`/user/${userID}`, changes);
 
+// USER SHARED RESOURCES ROUTES
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 
-export const getResource = (resourceID) => api.get(`/resource/${resourceID}`);
-export const getComments = (resourceID) => api.get(`/resource/${resourceID}/comment`);
-export const postComment = (resourceID, comment) => api.post(`/resource/${resourceID}/comment`, comment);
+// USER RESOURCE HISTORY ROUTES
+export const getUserResourceHistory = (userID) => api.get(`/user/${userID}/history`);
+export const captureView = (userId, resourceId) => api.post(`/resource/${resourceId}/viewed/${userId}`);
 
+// RESOURCE ROUTES
+export const getResource = (resourceID) => api.get(`/resource/${resourceID}`);
 export const postResource = (userId, resource) => api.post(`/resource`, resource);
 export const patchResource = (resourceID, changes) => api.patch(`/resource/${resourceID}`, changes);
 export const deleteResource = (resourceID) => api.delete(`/resource/${resourceID}`);
 
+// COMMENT ROUTES
+export const getComments = (resourceID) => api.get(`/resource/${resourceID}/comment`);
+export const postComment = (resourceID, comment) => api.post(`/resource/${resourceID}/comment`, comment);
+
+// RESOURCE LIKE ROUTES
 export const toggleLike = (resourceID, userID) => api.post(`/resource/${resourceID}/like/${userID}`);
 export const getLikeCount = (resourceID) => api.get(`/resource/${resourceID}/like`);
 export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${resourceID}/like/${userID}`);
 
 export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);
 
+// SEARCH ROUTES
+export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);
+export const getAuthorResources = (author) => api.get(`/resource/author/${author}`);
+
+// RESOURCE LINK CHECK ROUTES
 export const getValidatedResource = (resourceID) => api.get(`/resource/${resourceID}/validate-link`);
 export const postValidatedResource = (resourceID) => api.post(`/resource/${resourceID}/validate-link/toggle`);
 
