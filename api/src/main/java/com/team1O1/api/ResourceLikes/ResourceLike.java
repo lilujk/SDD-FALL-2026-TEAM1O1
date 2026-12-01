@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 public class ResourceLike {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // was AUTO
+    @GeneratedValue(strategy = GenerationType.AUTO) // was AUTO
     @Column(name = "like_resource_id")
     private Long id;
 

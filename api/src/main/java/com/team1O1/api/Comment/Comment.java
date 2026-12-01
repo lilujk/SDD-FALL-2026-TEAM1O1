@@ -11,7 +11,7 @@ import jakarta.persistence.Id;
 @Entity
 public class Comment {
     @Id 
-    @GeneratedValue(strategy = GenerationType.IDENTITY) 
+    @GeneratedValue(strategy = GenerationType.AUTO) 
     @Column(name = "id", nullable = false, updatable = false)
     private Integer id;
     
@@ -21,7 +21,7 @@ public class Comment {
     @Column(name = "user_id", nullable = false)
     private Integer userId;
 
-    @Column(name = "parent_id", nullable = false)
+    @Column(name = "parent_id", nullable = true)
     private Integer parentId;
 
     @Column(name = "comment_content", nullable = false, columnDefinition = "TEXT")
@@ -32,10 +32,11 @@ public class Comment {
 
     public Comment() {}
 
-    public Comment(Integer userId, String commentContent) {
+    public Comment(Integer userId, String commentContent,Integer parentId) {
         this.userId = userId;
         this.commentContent = commentContent;
         this.created = LocalDateTime.now();
+        this.parentId = parentId;
     }
 
 

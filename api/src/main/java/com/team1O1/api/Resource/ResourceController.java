@@ -260,7 +260,7 @@ public class ResourceController {
             return ResponseEntity.notFound().build();
         }
         if (!resourceLikeRepository.existsByResourceIdAndUserId(id, userId)) { // no double-likes
-            resourceLikeRepository.save(new ResourceLike(id, userId));
+            resourceLikeRepository.save(new ResourceLike(userId, id));
         } else {
             resourceLikeRepository.deleteByResourceIdAndUserId(id, userId);
         }
