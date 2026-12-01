@@ -40,6 +40,8 @@ public class FolderController{
 
     @PostMapping(path = "/{userId}/folder", consumes = "application/json")
     public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
+        Long i = folderRepository.countByUserId(userId);
+        folder.setNumber(i+1);
         folderRepository.save(folder);
     }  
     @GetMapping(path = "/{userId}/folder/{id}")

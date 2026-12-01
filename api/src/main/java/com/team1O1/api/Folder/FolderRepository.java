@@ -7,4 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface FolderRepository extends JpaRepository<Folder, Integer> {
 	Folder findById(long id);
+	Long countByUserId(long id);
 }

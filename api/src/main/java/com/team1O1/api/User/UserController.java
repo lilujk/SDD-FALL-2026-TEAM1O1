@@ -147,6 +147,7 @@ public class UserController {
         historyRepository.deleteByUserId(userId);
         return ResponseEntity.noContent().build();
     }
+}
 
 // ------------ account editing --------------
 
