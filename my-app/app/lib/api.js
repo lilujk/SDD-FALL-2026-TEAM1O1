@@ -16,11 +16,16 @@ export const getUser = (userID) => api.get(`/user/${userID}`);
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 
 export const getResource = (resourceID) => api.get(`/resource/${resourceID}`);
+export const getComments = (resourceID) => api.get(`/resource/${resourceID}/comment`);
+export const postComment = (resourceID, comment) => api.post(`/resource/${resourceID}/comment`, comment);
+
 export const postResource = (userId, resource) => api.post(`/resource`, resource);
 export const patchResource = (resourceID, changes) => api.patch(`/resource/${resourceID}`, changes);
 export const deleteResource = (resourceID) => api.delete(`/resource/${resourceID}`);
 
-export const putLike = (resourceID, liked) => api.put(`/resource/${resourceID}/like`, liked);
+export const toggleLike = (resourceID, userID) => api.post(`/resource/${resourceID}/like/${userID}`);
+export const getLikeCount = (resourceID) => api.get(`/resource/${resourceID}/like`);
+export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${resourceID}/like/${userID}`);
 
 export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);
 export const getAuthorResources = (author) => api.get(`resource/author/${author}`);
