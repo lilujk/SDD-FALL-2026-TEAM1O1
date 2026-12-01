@@ -150,10 +150,10 @@ public class UserController {
 
     // PATCH/{userid}->200
     // with the
-    // updated resource,404 if it doesn'texist
+    // updated User,404 if it doesn'texist
     @PatchMapping(path = "/{userId}", consumes = "application/json")
 
-    public ResponseEntity<UserView> updateResource(@PathVariable("id") Long id,
+    public ResponseEntity<UserView> updateUser(@PathVariable("id") Long id,
             @RequestBody UserPatch patch) {
         Optional<User> found = userRepository.findById(id);
         if (found.isEmpty()) {
