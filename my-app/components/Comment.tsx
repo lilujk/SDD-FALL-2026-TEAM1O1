@@ -8,6 +8,12 @@ type CommentProps = {
   likecount: number;
 };
 
+/* This component stores all of the display details of an individual comment
+   in a card format, containing information pertaining to:
+   - Comment Author
+   - Comment Content
+   - Comment Like Count and Status
+*/
 export default function Comment({author, comment, likecount}: CommentProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(likecount);

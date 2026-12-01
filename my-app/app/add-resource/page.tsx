@@ -7,9 +7,11 @@ import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { useRouter } from "next/navigation";
 import { getSession, postResource } from "../lib/api.js";
 
+// This page essentially serves as a form for users to share new resources to the site
 export default function AddResource() {
   const router = useRouter();
 
+  // Initializing variables to capture the user inputs and other needed status states
   const [title, setTitle] = useState("");
   const [link, setLink] = useState("");
   const [description, setDescription] = useState("");
@@ -24,6 +26,8 @@ export default function AddResource() {
 
   const priceOptions = ["Free", "Freemium", "Premium"];
 
+  // This function is used to check/verify that a user is signed in
+  // Add resource functionality should only be allowed if the user has an account and is signed in
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -40,6 +44,7 @@ export default function AddResource() {
       const { session, userId } = await checkSession();
       if (cancelled) return;
   
+      // Upon page load, if the user is not signed into an account, redirect them to the login page
       if (!session) {
         router.replace("/account-management/login");
         return;
@@ -63,6 +68,8 @@ export default function AddResource() {
   event.preventDefault();
   setError("");
 
+  // AI Certification checkbox must be verified before the form is able to be submitted
+  // Otherwise, set error messsage for error banner
   if (!certified) {
     setError("Please check the certification box.");
     return;
@@ -72,11 +79,13 @@ export default function AddResource() {
   try {
     const { data: session } = await getSession();
 
+    // Double checking that the user is logged in; otherwise, redirect to login page
     if (!session.session || !session.userId) {
       router.push("/account/login");
       return;
     }
 
+    // Send the user's new resource details to the database
     await postResource(session.userId, {
       title,
       userId: session.userId,
@@ -86,6 +95,7 @@ export default function AddResource() {
       access: 0,
     });
 
+    // After creating the new resource, redirect the user to the search page
     router.push("/explore");
   } catch (err) {
     setError(err instanceof Error ? err.message : "Could not submit resource.");
@@ -96,6 +106,7 @@ export default function AddResource() {
 
   return (
     <div className="flex justify-center">
+      {/* Add Resource Form */}
       <div className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8">
         <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
           Add Resource
@@ -134,6 +145,8 @@ export default function AddResource() {
             </p>
           </div>
 
+          {/* The following are selections for the user to specify any related tags for the resource */}
+
           <div className="m-2 mt-0 mb-5 px-2">
             <p>Select Pricing Tag</p>
             <div className="flex gap-2">
@@ -167,6 +180,8 @@ export default function AddResource() {
             onChange={(event) => setTopicalInput(event.target.value)}>
             </input>
           </div>
+
+          {/* AI Certification checkbox; user must agree to this statement to share their resource */}
 
           <div className="flex flex-row m-2 mb-5 px-2 gap-2">
             <input name="I certify statement" type="checkbox" onChange={(event) => setCertified(event.target.checked)}></input>

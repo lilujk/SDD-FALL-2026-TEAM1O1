@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+// The component is storing the NavBar used across all pages of our site
 export default function NavBar() {
   return (
     <nav className="flex justify-between items-center p-4 text-black">

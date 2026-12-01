@@ -3,7 +3,7 @@ import landingbackground from '../../public/holographic-rainbow2.jpg'
 import artistsclipart from '../../public/clipart-artists.jpg'
 import worldart from '../../public/world.jpg'
 
-
+// A static page with some general information about our team, purpose, and project goals
 export default function About() {
   return (
     <div>

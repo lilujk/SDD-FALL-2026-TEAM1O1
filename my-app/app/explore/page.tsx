@@ -28,7 +28,10 @@ function isNotFound(err: any) {
 }
 
 
-
+/* This page sets up the heart of the site; this is where users will be able to search for resources
+   that fit what they are looking to learn more about. Users will be able to do a simple search or
+   an advanced search which allows the user to search by title, author, tags, warnings, and more.
+ *  */
 export default function Explore({}) {
   const [tagName, setTagName] = useState("");
   const [author, setAuthor] = useState("");
@@ -39,6 +42,8 @@ export default function Explore({}) {
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
 
+
+  // This function sets up how each type of search is carried out (which functions are used)
   async function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const tag = tagName.trim();
@@ -103,6 +108,7 @@ export default function Explore({}) {
 
   return (
     <div className="flex flex-col items-end">
+      {/* Simple search bar */}
       <div className="flex flex-col m-2 mt-5">
         <div className="relative">
           <input
@@ -120,6 +126,7 @@ export default function Explore({}) {
         </div>
       </div>
 
+      {/* Advanced search bar */}
       <div className="flex w-full flex-row items-start gap-5">
         <div className="ml-5 mt-2 shrink-0">
           <form
@@ -181,6 +188,7 @@ export default function Explore({}) {
             <p className="text-black">No resources found.</p>
           )}
 
+          {/* Displays the search results that were matched using resource listing cards */}
           {resources.map((resource) => {
             const tags = [
               ...(resource.tags ?? []),
@@ -210,6 +218,8 @@ export default function Explore({}) {
   );
 }
 
+
+/* Fabricated list of resources for display / tempo demo purposes */
 
 // const title = "Poline — Esoteric Color Palette Generation Library";
 // const description =
