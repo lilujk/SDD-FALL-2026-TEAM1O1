@@ -28,11 +28,13 @@ export default function EditResource() {
   const { resourceId } = useParams<{ resourceId: string }>();
   const router = useRouter();
 
+  // On page load, fetch all of the current resource information, and display it in an editable format
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
+        // Must verify that the user is signed in and is the same user who shared this resource
         const { data: session } = await getSession();
 
         if (!session.session) {
@@ -42,6 +44,7 @@ export default function EditResource() {
 
         const { data: resource } = await getResource(resourceId);
 
+        // If the user is not signed in or the owner of the resource, divert them to the search page
         if (String(resource.userId) !== String(session.userId)) {
           router.replace("/explore");
           return;
@@ -49,6 +52,7 @@ export default function EditResource() {
 
         if (cancelled) return;
 
+        // Capture the users edits for each/all of the fields
         setTitle(resource.title ?? "");
         setLink(resource.link ?? "");
         setDescription(resource.description ?? "");
@@ -79,6 +83,7 @@ export default function EditResource() {
     };
   }, [resourceId, router]);
 
+  // On submit, save the user's edits to the resource
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -87,11 +92,13 @@ export default function EditResource() {
     try {
       const { data: session } = await getSession();
 
+      // Verify that the user is still signed in; otherwise, send them back to log in
       if (!session.session) {
         router.replace("/account-management/login");
         return;
       }
 
+      // Convert the tag string into a list of tags for the database
       const toTags = (input: string, type: ResourceTagProps["type"]) =>
         input
           .split(",")
@@ -99,6 +106,7 @@ export default function EditResource() {
           .filter(Boolean)
           .map((name) => ({ name, type }));
 
+      // Save the resource changes in the database
       await patchResource(resourceId, {
         title,
         link,
@@ -109,6 +117,7 @@ export default function EditResource() {
         tags: toTags(topicalInput, "topical"),
       });
 
+      // Display the updated resource page with the users changes
       router.push(`/individual-resource/${resourceId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save changes.");
@@ -119,6 +128,7 @@ export default function EditResource() {
 
   return (
     <div className="flex justify-center">
+      {/* Display the resource editing form with inputs for the user to make changes*/}
       <div className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8">
         <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
           Edit Resource
