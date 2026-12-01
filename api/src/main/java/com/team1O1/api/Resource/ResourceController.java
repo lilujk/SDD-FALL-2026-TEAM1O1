@@ -128,6 +128,29 @@ public class ResourceController {
                 .toList();
     }
 
+    // GET /resource/{resourceId}/validate-link -> 200 { "validateLink": false } |
+    // 404
+    @GetMapping("/{resourceId}/validate-link")
+    public ResponseEntity<ValidateLinkBody> getValidateLink(@PathVariable("resourceId") Long resourceId) {
+        return resourceRepository.findById(resourceId)
+                .map(r -> ResponseEntity.ok(new ValidateLinkBody(r.getValidateLink())))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // POST /resource/{resourceId}/validate-link/toggle -> 200 { "validateLink":
+    // true/false } | 404 (false by default)
+    @PostMapping("/{resourceId}/validate-link/toggle")
+    public ResponseEntity<ValidateLinkBody> toggleValidateLink(@PathVariable("resourceId") Long resourceId) {
+        Optional<Resource> found = resourceRepository.findById(resourceId);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Resource r = found.get();
+        r.setValidateLink(!Boolean.TRUE.equals(r.getValidateLink()));
+        resourceRepository.save(r);
+        return ResponseEntity.ok(new ValidateLinkBody(r.getValidateLink()));
+    }
+
     // helper function to save views
     @PostMapping(path = "/capture/view")
     public void captureView(Long userId, Long resourceId) {
