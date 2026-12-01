@@ -28,7 +28,7 @@ type Resource = {
   viewed: string;
 };
 
-export default function Account() {
+export default function ResourceHistory() {
   const router = useRouter();
 
   const [error, setError] = useState("");

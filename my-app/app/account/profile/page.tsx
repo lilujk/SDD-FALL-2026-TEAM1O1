@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { postLogout, getSession, getUser } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 
+// This is the central home page for the user profile features
 export default function Account() {
   const router = useRouter();
 
@@ -14,6 +15,7 @@ export default function Account() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
+  // This function is used to check/verify that a user is signed in
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -23,6 +25,7 @@ export default function Account() {
     }
   };
 
+  // On page load, fetch the user profile details and display them
   useEffect(() => {
     let cancelled = false;
 
@@ -30,6 +33,7 @@ export default function Account() {
       const { session, userId } = await checkSession();
       if (cancelled) return;
 
+      // If there is no user signed in, redirect to the login page
       if (!session) {
         router.replace("/account-management/login");
         return;
@@ -41,6 +45,7 @@ export default function Account() {
         return;
       }
       
+      // Otherwise, attempt to fetch the user profile details and display them on screen
       try {
         const { data } = await getUser(userId);
         if (cancelled) return;
@@ -63,11 +68,13 @@ export default function Account() {
 
   }, [router]);
 
+  // Allows the user to log out of their account
   const handleLogout = async(e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
+    // Attempt to log the user out and redirect them to the home page
     try {
       await postLogout();
       router.replace("/home");
@@ -83,7 +90,9 @@ export default function Account() {
 
   return (
     <div className="flex flex-row">
+      {/* Profile actions are displayed in the Account NavBar */}
       <AccountNavBar />
+      {/* Profile details display */}
       <div className="ml-3">
         <div className="ml-5 mb-5 border-1 border-black border-solid w-225 h-75">
           <div className="mx-20 my-8">
@@ -100,6 +109,7 @@ export default function Account() {
 
         {error && <p className="text-red-600 mb-3">{error}</p>}
 
+        {/* Logout */}
         <form onSubmit={handleLogout}>
           <div className="flex flex-row">
             <button

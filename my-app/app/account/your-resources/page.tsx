@@ -64,6 +64,7 @@ export default function YourResources() {
       }
    };
 
+   // This function is used to check/verify that a user is signed in
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
