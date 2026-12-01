@@ -1,51 +1,106 @@
-"use client"
+"use client";
 
-import { useEffect, useState, type FormEvent} from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { postLogout, getSession, getUser } from "../../lib/api.js";
+import {
+  getSession,
+  getResource,
+  getUserResourceHistory,
+} from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
+import ResourceListing from "@/components/ResourceListing";
+import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+
+type HistoryItem = {
+  resourceId: number | string;
+  viewed: string;
+};
+
+type Resource = {
+  id: number | string;
+  title: string;
+  description: string;
+  link: string;
+  tags?: ResourceTagProps[];
+  medium?: ResourceTagProps[];
+  warnings?: ResourceTagProps[];
+  price?: string;
+  viewed: string;
+};
 
 export default function Account() {
   const router = useRouter();
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [resources, setResources] = useState<Resource[]>([]);
 
-  const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
-    try {
-      const { data } = await getSession();
-      return { session: data.session === true, userId: data.userId };
-    } catch {
-      return { session: false };
-    }
-  };
+  function formatViewed(viewed: string) {
+  const date = new Date(viewed);
+
+  if (Number.isNaN(date.getTime())) return viewed;
+
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
 
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
-      const { session, userId } = await checkSession();
-      if (cancelled) return;
-
-      if (!session) {
-        router.replace("/account-management/login");
-        return;
-      }
-
-      if (!userId) {
-        setError("Could not determine your user ID");
-        setCheckingSession(false);
-        return;
-      }
-      
       try {
-        const { data } = await getUser(userId);
+        const { data: sessionData } = await getSession();
         if (cancelled) return;
-        console.log(data);
+
+        if (sessionData.session !== true) {
+          router.replace("/account-management/login");
+          return;
+        }
+
+        const userId = sessionData.userId;
+        if (!userId) {
+          setError("Could not determine your user ID");
+          return;
+        }
+
+        const { data: historyItems } = await getUserResourceHistory(userId);
+
+        const historyResources = (
+          await Promise.all(
+            (historyItems as HistoryItem[]).map(async (item) => {
+              try {
+                const { data: resource } = await getResource(item.resourceId);
+
+                return {
+                  ...resource,
+                  id: resource.id ?? item.resourceId,
+                  viewed: item.viewed,
+                };
+              } catch (err) {
+                const status =
+                  typeof err === "object" && err !== null && "response" in err
+                    ? (err as { response?: { status?: number } }).response?.status
+                    : undefined;
+
+                if (status === 404) return null;
+                throw err;
+              }
+            })
+          )
+        ).filter((resource): resource is Resource => resource !== null);
+
+        if (!cancelled) setResources(historyResources);
       } catch (err) {
-        if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load profile");
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load resource history"
+          );
+        }
       } finally {
         if (!cancelled) setCheckingSession(false);
       }
@@ -54,33 +109,49 @@ export default function Account() {
     return () => {
       cancelled = true;
     };
-
   }, [router]);
-
-  const handleLogout = async(e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await postLogout();
-      router.replace("/home");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed");
-    } finally {
-      setLoading(false);
-    }
-
-  }
 
   if (checkingSession) return null;
 
   return (
     <div className="flex flex-row">
       <AccountNavBar />
+
       <div className="ml-3">
-        <div className="ml-5 mb-5 border-1 border-black border-solid w-225 h-75">
-            
+        <h1 className="text-black text-3xl ml-5 mb-2">Resource History</h1>
+
+        <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
+          {error && <p className="text-red-600">{error}</p>}
+
+          {!error && resources.length === 0 && (
+            <p className="text-black">You haven’t viewed any resources yet.</p>
+          )}
+
+          {resources.map((resource) => {
+            const tags = [
+              ...(resource.tags ?? []),
+              ...(resource.medium ?? []),
+              ...(resource.price
+                ? [{ name: resource.price, type: "price" as const }]
+                : []),
+              ...(resource.warnings ?? []),
+            ];
+
+            return (
+              <div key={`${resource.id}-${resource.viewed}`}>
+                <p className="text-sm text-gray-600 mb-1">
+                  Viewed {formatViewed(resource.viewed)}
+                </p>
+
+                <ResourceListing
+                  title={resource.title}
+                  description={resource.description}
+                  tags={tags}
+                  link={`/individual-resource/${resource.id}`}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

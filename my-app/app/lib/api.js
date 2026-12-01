@@ -16,6 +16,10 @@ export const updateUserProfile = (userID, changes) => api.patch(`/user/${userID}
 
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 
+export const getUserResourceHistory = (userID) => api.get(`/user/${userID}/history`);
+export const captureView = (userId, resourceId) => api.post(`/resource/${resourceId}/viewed/${userId}`);
+export const postUserResourceHistory = (userID, resourceID) => api.post(`/user/${userID}/history`, { resourceId: resourceID });
+
 export const getResource = (resourceID) => api.get(`/resource/${resourceID}`);
 export const getComments = (resourceID) => api.get(`/resource/${resourceID}/comment`);
 export const postComment = (resourceID, comment) => api.post(`/resource/${resourceID}/comment`, comment);
