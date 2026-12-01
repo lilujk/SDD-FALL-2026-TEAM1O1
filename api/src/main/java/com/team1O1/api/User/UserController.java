@@ -22,6 +22,9 @@ import com.team1O1.api.SavedResource.SavedResourcedRepository;
 import com.team1O1.api.Taggings.Tagging;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
+
+import com.team1O1.api.Folder.Folder;
+import com.team1O1.api.Folder.FolderRepository;
 import com.team1O1.api.History.History;
 import com.team1O1.api.History.HistoryRepository;
 import com.team1O1.api.Resource.ResourceController.ResourcePatch;
@@ -40,6 +43,8 @@ public class UserController {
     @Autowired
     private SavedResourcedRepository savedRepository;
 
+    @Autowired 
+    private FolderRepository folderRepository;
     private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0, 0);
 
     public record UserPatch(String username, String email, String password, String bio) {
@@ -71,6 +76,7 @@ public class UserController {
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<String> postUser(@RequestBody User user) {
         userRepository.save(user);
+        folderRepository.save(new Folder("Saved Resource",user.getId(),"General saved resources",0l));
         return ResponseEntity.status(HttpStatus.CREATED).body("ok");
     }
 

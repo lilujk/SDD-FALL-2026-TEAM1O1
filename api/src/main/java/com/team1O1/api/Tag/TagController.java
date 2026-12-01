@@ -31,7 +31,7 @@ import com.team1O1.api.User.User;
 import com.team1O1.api.User.UserRepository;
 
 @RestController
-@RequestMapping("/tag")
+// @RequestMapping("/tag")
 public class TagController {
     // ========================= Repositories ===================================
     @Autowired
@@ -42,11 +42,29 @@ public class TagController {
 
     // post list of tags
     // add request body definition
-    @PostMapping("") 
+    @PostMapping("/tag") 
     public ResponseEntity<String> sendTags(@RequestBody String tag){
         List<String> tagList = Arrays.asList(tag.split(",", -1));
-        
-        return ResponseEntity.status(HttpStatus.OK).body("temp");
+        for (String s : tagList) {
+            if(!tagRepository.existsByName(tag)){
+                tagRepository.save(new Tag(s,0));
+            }
+        }
+        //if tag doesnt exist, make new tag
+        return ResponseEntity.status(HttpStatus.OK).build();
     }
     //
+
+    // @GetMapping ("/taggings")
+    // public ResponseEntity<String> getTaggings(@RequestParam("tags") String tags){
+
+    // }
+
+    /*
+    Set<String> result = list.stream()
+  .distinct()
+  .filter(otherList::contains)
+  .collect(Collectors.toSet());
+    
+    */
 }

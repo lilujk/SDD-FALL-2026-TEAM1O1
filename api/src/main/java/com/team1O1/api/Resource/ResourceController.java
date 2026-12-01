@@ -4,8 +4,11 @@ import com.team1O1.api.Tag.*;
 import com.team1O1.api.History.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -152,8 +155,8 @@ public class ResourceController {
     }
 
     // helper function to save views
-    @PostMapping(path = "/capture/view")
-    public void captureView(Long userId, Long resourceId) {
+    @PostMapping(path = "/{resourceId}/viewed/{userId}")
+    public void captureView(@PathVariable Long userId,@PathVariable Long resourceId) {
         History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
                 .orElseGet(() -> new History(userId, resourceId));
         h.setViewed(LocalDateTime.now());
@@ -275,16 +278,37 @@ public class ResourceController {
                 .toList();
     }
 
-    public record Search (
-        String title,
-        String author,
-        String tag
-    ){}
 
-    // @GetMapping("/search")
-    // public List<Long> searchResources(@RequestBody Search search){
-    //     return {};
-    // }
+    @GetMapping("/search")
+    public List<Long> searchResources(@RequestBody Search search){
+        List<Long> fin= new ArrayList<Long>() {
+            
+        };
+        //search by title
+        if (search.getTitle()!=""){
+            fin = resourceRepository.findByTitle(search.getTitle()).stream().map(Resource::getId).toList();
+        }
+        //search by author
+        if (search.getAuthor()!=""){
+            fin = findResourceByAuthor(search.getAuthor()).stream().distinct().filter(fin::contains).toList();
+        }
+        //search by tags
+        if (search.getTag()!=""){
+            List<String> tagList = Arrays.asList(search.getTag().split(",", -1));
+            for (String t : tagList) {
+                List<Tag> tag = tagRepository.findByName(t);
+                if (tag.isEmpty()){
+                    continue;
+                }
+                Integer tid = tag.getFirst().getId();
+                fin = taggingsRepository.findByTagId(tid).stream().map(Tagging::getResourceId).distinct().filter(fin::contains).toList();
+            }
+        }
+        if (search.getAuthor()==""&&search.getTitle()==""&&search.getTag()==""){
+            fin =  getAllResourceIds();
+        }
+        return fin;
+    }
 
     /**
      * Adds the resource to the user's history, or moves it to the top if it's
@@ -323,8 +347,13 @@ public class ResourceController {
     public ResponseEntity<String> saveResource(@PathVariable("resourceId") Long id,
             @RequestBody SavedResource resource) {
         // add if exists by rid and uid then duplicate error
+        if (!savedRepository.existsByUserIdAndResourceId(resource.getuserId(),id)) { // no double-likes
+           savedRepository.save(resource);
+        } else {
+            resourceLikeRepository.deleteByResourceIdAndUserId(id, resource.getuserId());
+        }
         savedRepository.save(resource);
-        return ResponseEntity.ok("resource saved");
+        return ResponseEntity.status(HttpStatus.OK).build();
 
     }
 

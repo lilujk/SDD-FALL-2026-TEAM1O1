@@ -38,17 +38,25 @@ public class FolderController{
             List<Long> contents,
             LocalDateTime created) {}
 
+    public record FolderList(
+            List<FolderView> fv){}
+
     @PostMapping(path = "/{userId}/folder", consumes = "application/json")
     public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
         Long i = folderRepository.countByUserId(userId);
         folder.setNumber(i+1);
         folderRepository.save(folder);
     }  
+
+    // @GetMapping("/{userId}/folder")
+    // public ResponseEntity<FolderList> getFolderList(@PathVariable  Long userId){
+
+    // }
     @GetMapping(path = "/{userId}/folder/{id}")
     public ResponseEntity<FolderView> getFolder(@PathVariable Long userId, @PathVariable Long id){
 
         // TODO: implement
-        Folder f = folderRepository.findById(id);
+        Folder f = folderRepository.findByNumberAndUserId(id,userId);
         List<Long> saved = savedRepository.findByUserIdAndFolderId(userId, id).stream().map(SavedResource::getResourceId).toList();
         FolderView fv = new FolderView(f.getId(),f.getTitle(),saved,f.getCreated());
         return ResponseEntity.status(HttpStatus.OK).body(fv);

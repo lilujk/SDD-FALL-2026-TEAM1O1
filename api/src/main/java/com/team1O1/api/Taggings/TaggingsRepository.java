@@ -8,8 +8,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface TaggingsRepository extends JpaRepository<Tagging, Long> {
   // Find a tagging by tag Id
-  List<Tagging> findByTagId(Long tagId);
+  List<Tagging> findByTagId(Integer tagId);
 
   // Find all taggings with a specific resource ID
   List<Tagging> findByResourceId(Long resourceId);
+  
+  
 }
