@@ -80,7 +80,7 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.OK).body("Comment deleted");
     }
 
-    @GetMapping(path = "/resource/{resourceId}/comment")
+    @GetMapping(path = "/{resourceId}/comment")
     public ResponseEntity<CommentList> getComments(@PathVariable Long resourceId) {
         CommentList c = new CommentList(commentRepository.findByResourceId(resourceId));
         return ResponseEntity.status(HttpStatus.OK).body(c);
