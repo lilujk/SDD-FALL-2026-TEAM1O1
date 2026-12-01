@@ -75,7 +75,20 @@ export default function Home() {
           </div>
         </div>
       </div>
+    </div>
 
+    <div className="p-20">
+      <Link
+        href="../news"
+        className="group mx-auto mt-10 block w-5/6 border-y-4 border-double border-black bg-pink-100 px-4 py-3 text-center hover:bg-pink-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+      >
+        <h1 className="hover:font-serif text-6xl font-black tracking-tight text-black group-hover:underline">
+          Recent News
+        </h1>
+        <p className="mt-1 border-t border-black pt-1 text-2xl italic text-black">
+          Today's headlines, hot off the press
+        </p>
+      </Link>
     </div>
 
     <div className="flex flex-row items-center justify-center pt-16 pr-16 pl-16 pb-20 m-10">
