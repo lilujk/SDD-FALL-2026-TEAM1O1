@@ -138,15 +138,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-
     // ------------ account basics + editing --------------
-
-    // post user
-    @PostMapping(path = "", consumes = "application/json")
-    public ResponseEntity<String> postResource(@RequestBody User user) {
-        userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body("ok");
-    }
 
     // PATCH/{userid}->200
     // with the
@@ -174,5 +166,3 @@ public class UserController {
         return ResponseEntity.ok(toView(saved));
     }
 }
-
-
