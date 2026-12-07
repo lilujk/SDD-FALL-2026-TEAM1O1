@@ -42,29 +42,41 @@ public class TagController {
 
     // post list of tags
     // add request body definition
-    @PostMapping("/tag") 
-    public ResponseEntity<String> sendTags(@RequestBody String tag){
+    @PostMapping("/tag")
+    public ResponseEntity<String> sendTags(@RequestBody String tag) {
         List<String> tagList = Arrays.asList(tag.split(",", -1));
         for (String s : tagList) {
-            if(!tagRepository.existsByName(tag)){
-                tagRepository.save(new Tag(s,0));
+            if (!tagRepository.existsByName(tag)) {
+                tagRepository.save(new Tag(s, 0));
             }
         }
-        //if tag doesnt exist, make new tag
+        // if tag doesnt exist, make new tag
         return ResponseEntity.status(HttpStatus.OK).build();
     }
     //
+    // GET /tag/name/{name} -> 200 Tag | 404
 
-    // @GetMapping ("/taggings")
-    // public ResponseEntity<String> getTaggings(@RequestParam("tags") String tags){
+    @GetMapping("/tag/name/{name}")
+    public ResponseEntity<Tag> getTagByName(@PathVariable("name") String name) {
+        return tagRepository.findByName(name.trim()).stream()
+                .findFirst()
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
-    // }
+    // GET /tag/{tagId} -> 200 Tag | 404
+    @GetMapping("/tag/{tagId}")
+    public ResponseEntity<Tag> getTag(@PathVariable("tagId") Integer tagId) {
+        return tagRepository.findById(tagId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
 
     /*
-    Set<String> result = list.stream()
-  .distinct()
-  .filter(otherList::contains)
-  .collect(Collectors.toSet());
-    
-    */
+     * Set<String> result = list.stream()
+     * .distinct()
+     * .filter(otherList::contains)
+     * .collect(Collectors.toSet());
+     * 
+     */
 }
