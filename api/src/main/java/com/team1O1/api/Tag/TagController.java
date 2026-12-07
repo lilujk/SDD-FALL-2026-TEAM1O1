@@ -42,13 +42,18 @@ public class TagController {
 
     // post list of tags
     // add request body definition
-    @PostMapping("/tag")
-    public ResponseEntity<String> sendTags(@RequestBody String tag) {
-        List<String> tagList = Arrays.asList(tag.split(",", -1));
+    @PostMapping("/tags/{resourceId}/{tags}")
+    public ResponseEntity<String> sendTags(@PathVariable Long resourceId, @PathVariable String tag) {
+        List<String> tagList = Arrays.asList(tag.split("+", -1));
         for (String s : tagList) {
+            Tag t;
             if (!tagRepository.existsByName(tag)) {
-                tagRepository.save(new Tag(s, 0));
+                t = new Tag(s, 0);
+                tagRepository.save(t);
+            } else {
+                t = tagRepository.findByName(s).getFirst();
             }
+            taggingsRepository.save(new Tagging(t.getId(), resourceId));
         }
         // if tag doesnt exist, make new tag
         return ResponseEntity.status(HttpStatus.OK).build();

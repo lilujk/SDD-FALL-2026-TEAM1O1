@@ -47,6 +47,10 @@ public class Folder {
         this.number = l;
     }
 
+    public Long getNumber(){
+        return this.number;
+    }
+
     public Long getId() {
         return id;
     }
