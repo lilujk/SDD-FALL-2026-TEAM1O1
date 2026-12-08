@@ -394,6 +394,8 @@ public class ResourceController {
             r.setLink(patch.link());
         if (patch.free() != null)
             r.setAccess(patch.free());
+        if (patch.access() != null)
+            r.setAccess(patch.access());
         if (patch.medium() != null)
             r.setMedium(patch.medium());
         if (patch.warnings() != null) // null = unchanged, [] = clear all warnings
