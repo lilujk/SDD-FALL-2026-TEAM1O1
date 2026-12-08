@@ -98,7 +98,7 @@ public class ResourceController {
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
     public record ResourcePatch(String title, String description, String link,
-            @JsonAlias("access") Integer free,
+            Integer free, Integer access,
             Integer medium, List<Integer> warnings, List<String> tags) {
     }
 
