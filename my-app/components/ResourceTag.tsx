@@ -39,6 +39,10 @@ export default function ResourceTag({
       ? selected
         ? "bg-blue-100"
         : "bg-gray-100"
+    : type === "warning" && onClick
+      ? selected
+        ? "bg-red-100"
+        : "bg-gray-100"
       : backgroundColors[type];
 
   const isInteractive = Boolean(onClick || (isReal && id !== ""));

@@ -7,7 +7,7 @@ type ResourceData = {
   access?: number | null;
   free?: number | null;
   price?: string | null;
-  warnings?: ResourceTagProps[] | null;
+  warnings?: Array<number | string> | null;
 };
 
 const toTitleCase = (text: string) =>
@@ -37,6 +37,12 @@ const priceByAccess: Record<number, string> = {
   3: "Premium",
 };
 
+const warningNameById: Record<number, string> = {
+  0: "Epilepsy",
+  1: "Nudity",
+  2: "Blood/Gore",
+  3: "Volume",
+};
 
 // this is a helper method used to aid in displaying the fetched tags for resource listings across the site
 export async function getResourceDisplayTags(
@@ -64,10 +70,15 @@ export async function getResourceDisplayTags(
     resource.price ??
     (access == null ? "" : priceByAccess[Number(access)] ?? "");
 
+  const warningTags = (resource.warnings ?? []).map((warningId) => ({
+    name: warningNameById[Number(warningId)] ?? String(warningId),
+    type: "warning" as const,
+  }));
+
   return [
     ...topicalTags,
     ...(mediumName ? [{ name: mediumName, type: "medium" as const }] : []),
     ...(priceName ? [{ name: priceName, type: "price" as const }] : []),
-    ...(resource.warnings ?? []),
+    ...warningTags,
   ];
 }

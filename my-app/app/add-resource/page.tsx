@@ -49,6 +49,14 @@ export default function AddResource() {
       "Forum": 11,
   };
 
+  const warningOptions = ["Epilepsy", "Nudity", "Blood/Gore", "Volume"]
+  const warningMappings: Record<string, number> = {
+    "Epilepsy" : 0,
+    "Nudity" : 1,
+    "Blood/Gore": 2,
+    "Volume": 3,
+  }
+
   const [warningTags, setWarningTags] = useState<string[]>([]);
 
   const addWarningTag = () => {
@@ -60,6 +68,14 @@ export default function AddResource() {
     );
     setWarningInput("");
   };
+
+  function toggleWarningTag(warning: string) {
+  setWarningTags((current) =>
+    current.includes(warning)
+      ? current.filter((tag) => tag !== warning)
+      : [...current, warning]
+  );
+}
   
   const [topicalTags, setTopicalTags] = useState<string[]>([]);
 
@@ -147,6 +163,7 @@ export default function AddResource() {
       description,
       access: priceAccess[selectedPrice],
       medium: mediumMappings[selectedMedium],
+      warnings: warningTags.map((warning) => warningMappings[warning]),
       tags: topicalTags,
       approved: true,
     });
@@ -235,51 +252,15 @@ export default function AddResource() {
 
           <div className="flex flex-col m-2 mb-5 px-2">
             <p>Select Warning Tags</p>
-
-            <div className="flex gap-2">
-              <input
-                name="Select Warning Tags"
-                value={warningInput}
-                onChange={(event) => setWarningInput(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    addWarningTag();
-                  }
-                }}
-                className="min-w-0 flex-1 rounded-md border border-black-300 px-1 py-0.5"
-                placeholder="Type to create a warning tag"
-              />
-              <button
-                type="button"
-                onClick={addWarningTag}
-                className="rounded-md border text-bold bg-black text-white px-2 cursor-pointer"
-                aria-label="Add warning tag"
-              >
-                +
-              </button>
-            </div>
-
-            <div className="mt-2 flex flex-wrap gap-2">
-              {warningTags.map((tag, index) => (
-                <span
-                  key={`${tag}-${index}`}
-                  className="flex items-center gap-2 rounded-md bg-red-100 px-2 py-1"
-                >
-                  {tag}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setWarningTags((currentTags) =>
-                        currentTags.filter((_, tagIndex) => tagIndex !== index)
-                      )
-                    }
-                    className="cursor-pointer"
-                    aria-label={`Remove ${tag}`}
-                  >
-                    ×
-                  </button>
-                </span>
+            <div className="flex flex-wrap gap-2">
+              {warningOptions.map((warning) => (
+                <ResourceTag
+                  key={warning}
+                  name={warning}
+                  type="warning"
+                  selected={warningTags.includes(warning)}
+                  onClick={() => toggleWarningTag(warning)}
+                />
               ))}
             </div>
           </div>
