@@ -6,6 +6,7 @@ import com.team1O1.api.Folder.Folder;
 import com.team1O1.api.Folder.FolderController.FolderList;
 import com.team1O1.api.Folder.FolderController.FolderViewLimited;
 import com.team1O1.api.History.*;
+import com.team1O1.api.Resource.ResourceController.ValidateLinkBody;
 
 // import static org.junit.jupiter.api.DynamicTest.stream;
 
@@ -80,8 +81,9 @@ public class ResourceController {
         }
 
         return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
-                null /* warnings */, r.getAccess(), null /* mediums */, r.getDescription(),
-                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(), r.getValidateLink(), r.getCreated());
+                null /* warnings */, r.getAccess(), r.getMedium(), r.getDescription(),
+                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(),
+                r.getValidateLink(), r.getCreated());
     }
 
     @Autowired
@@ -95,7 +97,7 @@ public class ResourceController {
 
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
-    public record ResourcePatch(String title, String description, String link, Integer free) {
+    public record ResourcePatch(String title, String description, String link, Integer free, Integer medium) {
     }
 
     public record ResourceView(
@@ -105,7 +107,7 @@ public class ResourceController {
             @JsonProperty("tags") Long[] tags,
             @JsonProperty("warnings") String[] warnings,
             @JsonProperty("free") Integer free,
-            @JsonProperty("mediums") String[] mediums,
+            @JsonProperty("medium") Integer medium,
             @JsonProperty("description") String description,
             @JsonProperty("link") String link,
             @JsonProperty("thumbnail") String thumbnail,
@@ -132,6 +134,7 @@ public class ResourceController {
             String link,
             Boolean approved,
             Integer access,
+            Integer medium,
             List<String> tags) {
     }
 
@@ -251,11 +254,11 @@ public class ResourceController {
         }
 
         ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
-                null /* warnings */, rsc.getAccess(), null /* mediums */, rsc.getDescription(),
-                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(), rsc.getValidateLink(),
-                rsc.getCreated());
+                null /* warnings */, rsc.getAccess(), rsc.getMedium(), rsc.getDescription(),
+                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(),
+                rsc.getValidateLink(), rsc.getCreated());
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(rv);
+        return ResponseEntity.ok(rv);
     }
 
     private void applyTags(Long resourceId, List<String> names) {
@@ -278,6 +281,10 @@ public class ResourceController {
         }
     }
 
+    private boolean isValidMedium(Integer m) {
+        return m == null || (m >= 0 && m <= 11);
+    }
+
     /**
      * postResource
      * <p>
@@ -294,19 +301,24 @@ public class ResourceController {
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<Long> postResource(@RequestBody ResourcePost req) {
         if (req == null || req.title() == null || req.title().isBlank()
-                || req.userId() == null || req.link() == null || req.link().isBlank()) {
+                || req.userId() == null || req.link() == null || req.link().isBlank()
+                || !isValidMedium(req.medium())) {
             return ResponseEntity.badRequest().build();
         }
 
         String link = req.link().trim();
+        if (!link.startsWith("http://") && !link.startsWith("https://")) {
+            link = "https://" + link;
+        }
 
-        Resource saved = resourceRepository.save(new Resource(
-                req.title(), req.userId(),
+        Resource r = new Resource(req.title(), req.userId(),
                 req.description() == null ? "" : req.description(),
                 link,
                 Boolean.TRUE.equals(req.approved()),
-                req.access() == null ? 0 : req.access()));
+                req.access() == null ? 0 : req.access());
+        r.setMedium(req.medium() == null ? 0 : req.medium());
 
+        Resource saved = resourceRepository.save(r);
         applyTags(saved.getId(), req.tags());
         return ResponseEntity.status(HttpStatus.CREATED).body(saved.getId());
     }
