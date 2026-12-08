@@ -128,7 +128,7 @@ export default function EditProfile() {
           </div>
 
             <div className="flex flex-row">
-               <button type="submit" disabled={loading} className="bg-black text-white text-sm rounded-sm py-1 px-2 ml-3 mb-5 cursor-pointer"> 
+               <button type="submit" disabled={loading} className="bg-black text-white text-md rounded-sm py-1 px-2 ml-3 mb-5 cursor-pointer"> 
                {loading ? "Saving..." : "Save Changes"}
                </button>
             </div>

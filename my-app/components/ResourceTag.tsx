@@ -31,13 +31,17 @@ export default function ResourceTag({
   id = "",
 }: ResourceTagProps) {
   const backgroundColor =
-    type === "price" && onClick
+  type === "price" && onClick
+    ? selected
+      ? "bg-emerald-100"
+      : "bg-gray-100"
+    : type === "medium" && onClick
       ? selected
-        ? "bg-emerald-100"
+        ? "bg-blue-100"
         : "bg-gray-100"
       : backgroundColors[type];
 
-  const className = `rounded-[0.5vw] px-2 py-1 text-center text-black ${backgroundColor}`;
+  const className = `rounded-[0.5vw] px-2 py-1 text-center text-black ${backgroundColor} cursor-pointer`;
 
   if (onClick) {
     return (

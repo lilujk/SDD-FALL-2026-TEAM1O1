@@ -11,14 +11,16 @@ import WriteCommentModal from "@/components/WriteCommentModal";
 
 import { useParams, useRouter } from "next/navigation";
 
-import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment,getComments, captureView } from "../../lib/api.js";
+import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, toggleCommentLike, getUserCommentLikeStatus } from "../../lib/api.js";
 
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
 type Review = {
+  commentId: number;
   author: string;
   comment: string;
   likecount: number;
+  isLiked: boolean;
 };
 
 type SavedFolder = {
@@ -214,21 +216,38 @@ export default function IndividualResource() {
     const { data } = await getComments(resourceId);
     const rows = data.commentId ?? [];
 
+    const { session, userId } = await checkSession();
+
     const loaded = await Promise.all(
-      rows.map(async (row: { userId: number; commentContent: string }) => {
-        const { data: user } = await getUser(row.userId);
+      rows.map(async (row: {
+        id: number;
+        userId: number;
+        commentContent: string;
+      }) => {
+        const [{ data: user }, { data: likecount }] = await Promise.all([
+          getUser(row.userId),
+          getCommentLikeCount(resourceId, row.id),
+        ]);
+
+        const isLiked =
+          session && userId
+            ? await getUserCommentLikeStatus(resourceId, row.id, userId)
+                .then(({ data }) => data)
+            : false;
 
         return {
+          commentId: row.id,
           author: user.username,
           comment: row.commentContent,
-          likecount: 0,
+          likecount,
+          isLiked,
         };
       })
     );
 
     setVisibleComments(loaded);
     setReviewCount(loaded.length);
-}, [resourceId]);
+  }, [resourceId]);
 
   // This function models the flow of a user attempting to leave a comment
   async function addReview(comment: string) {
@@ -688,12 +707,15 @@ const handleLeaveReview = async () => {
           </button>
         </div>
         <div className="mt-2 flex flex-col gap-2">
-          {visibleComments.map((comment, index) => (
+          {visibleComments.map((comment) => (
             <Comment
-              key={`${comment.author}-${index}`}
+              key={comment.commentId}
+              resourceId={resourceId}
+              commentId={comment.commentId}
               author={comment.author}
               comment={comment.comment}
               likecount={comment.likecount}
+              isLiked={comment.isLiked}
             />
           ))}
         </div>
