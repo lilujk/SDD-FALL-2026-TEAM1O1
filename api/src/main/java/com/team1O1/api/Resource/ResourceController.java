@@ -97,7 +97,8 @@ public class ResourceController {
 
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
-    public record ResourcePatch(String title, String description, String link, Integer free,
+    public record ResourcePatch(String title, String description, String link,
+            Integer free, Integer access,
             Integer medium, List<Integer> warnings, List<String> tags) {
     }
 
@@ -393,6 +394,8 @@ public class ResourceController {
             r.setLink(patch.link());
         if (patch.free() != null)
             r.setAccess(patch.free());
+        if (patch.access() != null)
+            r.setAccess(patch.access());
         if (patch.medium() != null)
             r.setMedium(patch.medium());
         if (patch.warnings() != null) // null = unchanged, [] = clear all warnings
