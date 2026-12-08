@@ -42,21 +42,21 @@ public class TagController {
 
     // post list of tags
     // add request body definition
+    // POST /tags/{resourceId}/{tags} e.g. POST /tags/2/watercolor+painting
     @PostMapping("/tags/{resourceId}/{tags}")
-    public ResponseEntity<String> sendTags(@PathVariable Long resourceId, @PathVariable String tag) {
-        List<String> tagList = Arrays.asList(tag.split("+", -1));
-        for (String s : tagList) {
-            Tag t;
-            if (!tagRepository.existsByName(tag)) {
-                t = new Tag(s, 0);
-                tagRepository.save(t);
-            } else {
-                t = tagRepository.findByName(s).getFirst();
-            }
+    public ResponseEntity<String> sendTags(@PathVariable("resourceId") Long resourceId,
+            @PathVariable("tags") String tags) {
+        for (String raw : tags.split("\\+")) { // correct + char
+            String s = raw.trim();
+            if (s.isEmpty())
+                continue;
+
+            Tag t = tagRepository.findByName(s).stream().findFirst()
+                    .orElseGet(() -> tagRepository.save(new Tag(s, 0))); // 0 = top-level
+
             taggingsRepository.save(new Tagging(t.getId(), resourceId));
         }
-        // if tag doesnt exist, make new tag
-        return ResponseEntity.status(HttpStatus.OK).build();
+        return ResponseEntity.ok().build();
     }
     //
     // GET /tag/name/{name} -> 200 Tag | 404
