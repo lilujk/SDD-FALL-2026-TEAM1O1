@@ -25,8 +25,29 @@ export default function AddResource() {
   const [selectedMedium, setSelectedMedium] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
 
-  const priceOptions = ["Free", "Freemium", "Premium"];
+  const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
+  const priceAccess: Record<string, number> = {
+    "Free": 0,
+    "Free with Registration": 1,
+    "Freemium": 2,
+    "Premium": 3,
+  };
+
   const mediumOptions = [ "Video", "Book", "Web Tool", "Application", "Article", "Reference", "Blog", "Course", "Podcast", "Game", "Image", "Forum", ]
+  const mediumMappings: Record<string, number> = {
+      "Video": 0,
+      "Book": 1,
+      "Web Tool": 2,
+      "Application": 3,
+      "Article": 4,
+      "Reference": 5,
+      "Blog": 6,
+      "Course": 7,
+      "Podcast": 8,
+      "Game": 9,
+      "Image": 10,
+      "Forum": 11,
+  };
 
   const [warningTags, setWarningTags] = useState<string[]>([]);
 
@@ -103,6 +124,11 @@ export default function AddResource() {
     return;
   }
 
+  if (!selectedPrice) {
+    setError("Please select a pricing option.");
+    return;
+  }
+
   setLoading(true);
   try {
     const { data: session } = await getSession();
@@ -113,27 +139,16 @@ export default function AddResource() {
       return;
     }
 
-    const resourceData = {
-      title,
-      userId: session.userId,
-      description,
-      link,
-      approved: true,
-      access: 0,
-    };
-
-    console.log("Submitting resource JSON:", JSON.stringify(resourceData, null, 2));
-
-    await postResource(session.userId, resourceData);
-
     // Send the user's new resource details to the database
     await postResource(session.userId, {
       title,
       userId: session.userId,
-      description,
       link: link,
+      description,
+      access: priceAccess[selectedPrice],
+      medium: mediumMappings[selectedMedium],
+      tags: topicalTags,
       approved: true,
-      access: 0,
     });
 
     // After creating the new resource, redirect the user to the search page

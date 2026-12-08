@@ -6,6 +6,7 @@ import { postLogout, getSession, getResource, getUserResources, getValidatedReso
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import Link from 'next/link';
 
 type Resource = {
@@ -13,10 +14,13 @@ type Resource = {
   title: string;
   description: string;
   link: string;
-  tags?: ResourceTagProps[];
-  medium?: ResourceTagProps[];
-  warnings?: ResourceTagProps[];
-  price?: string;
+  tags?: Array<number | string> | null;
+  medium?: number | null;
+  access?: number | null;
+  free?: number | null;
+  price?: string | null;
+  warnings?: ResourceTagProps[] | null;
+  displayTags?: ResourceTagProps[];
 };
 
 // This page helps a user keep track of and manage any resources they have personally shared
@@ -100,10 +104,15 @@ export default function YourResources() {
 
          const { data: resourceIds } = await getUserResources(userId);
          const fetchedResources = await Promise.all(
-         resourceIds.map(async (id: number | string) => {
-            const { data } = await getResource(id);
-            return { ...data, id: data.id ?? id };
-         })
+            resourceIds.map(async (id: number | string) => {
+               const { data } = await getResource(id);
+
+               return {
+                  ...data,
+                  id: data.id ?? id,
+                  displayTags: await getResourceDisplayTags(data),
+               };
+            })
          );
 
          // Fetches all resources produced by the given user and populates the variable
@@ -144,14 +153,7 @@ export default function YourResources() {
          <h1 className="text-black text-3xl ml-5 mb-2">Your Shared Resources</h1>
         <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
             {resources.map((resource) => {
-            const tags = [
-               ...(resource.tags ?? []),
-               ...(resource.medium ?? []),
-               ...(resource.price
-                  ? [{ name: resource.price, type: "price" as const }]
-                  : []),
-               ...(resource.warnings ?? []),
-            ];
+            const tags = resource.displayTags ?? [];
 
             return (
             <div

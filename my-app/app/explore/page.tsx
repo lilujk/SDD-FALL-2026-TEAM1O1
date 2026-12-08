@@ -6,6 +6,7 @@ import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import Link from 'next/link';
 
 import {getResourceSearch, getResource}  from "../lib/api.js";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import FormCheckboxInput from "@/components/FormCheckbox.js";
 import { PassThrough } from "stream";
 
@@ -14,14 +15,32 @@ type Resource = {
   title: string;
   description: string;
   link: string;
-  tags?: ResourceTagProps[];
-  medium?: ResourceTagProps[];
-  warnings?: ResourceTagProps[];
-  price?: string;
+  tags?: Array<number | string> | null;
+  medium?: number | null;
+  access?: number | null;
+  free?: number | null;
+  price?: string | null;
+  warnings?: ResourceTagProps[] | null;
+  displayTags?: ResourceTagProps[];
 };
 
 
 type Id = number | string;
+
+const mediumNameById: Record<number, string> = {
+  0: "Video",
+  1: "Book",
+  2: "Web Tool",
+  3: "Application",
+  4: "Article",
+  5: "Reference",
+  6: "Blog",
+  7: "Course",
+  8: "Podcast",
+  9: "Game",
+  10: "Image",
+  11: "Forum",
+};
 
 function isNotFound(err: any) {
   return err?.response?.status === 404 || err?.status === 404;
@@ -88,10 +107,15 @@ export default function Explore({}) {
 
 
       const uniqueIds = Array.from(new Set([...ids, ...gids]));
-      const fetchedResources = await Promise.all(
+      const fetchedResources: Resource[] = await Promise.all(
         uniqueIds.map(async (id) => {
           const { data } = await getResource(id);
-          return { ...data, id: data.id ?? id };
+
+          return {
+            ...data,
+            id: data.id ?? id,
+            displayTags: await getResourceDisplayTags(data),
+          };
         })
       );
 
@@ -199,14 +223,8 @@ export default function Explore({}) {
 
           {/* Displays the search results that were matched using resource listing cards */}
           {resources.map((resource) => {
-            const tags = [
-              ...(resource.tags ?? []),
-              ...(resource.medium ?? []),
-              ...(resource.price
-                ? [{ name: resource.price, type: "price" as const }]
-                : []),
-              ...(resource.warnings ?? []),
-            ];
+            const mediumName = resource.medium == null ? "" : mediumNameById[resource.medium] ?? "";
+            const tags = resource.displayTags ?? [];
 
             return (
               <div key={resource.id} className="flex items-center gap-3">
