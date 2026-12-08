@@ -42,8 +42,8 @@ public class TagController {
 
     // post list of tags
     // add request body definition
-    // POST /tags/{resourceId}/{tags} e.g. POST /tags/2/watercolor+painting
-    @PostMapping("/tags/{resourceId}/{tags}")
+    // POST /tag/{resourceId}/{tags} e.g. POST /tags/2/watercolor+painting
+    @PostMapping("/tag/{resourceId}/{tags}")
     public ResponseEntity<String> sendTags(@PathVariable("resourceId") Long resourceId,
             @PathVariable("tags") String tags) {
         for (String raw : tags.split("\\+")) { // correct + char
