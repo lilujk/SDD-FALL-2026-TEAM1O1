@@ -2,6 +2,9 @@ package com.team1O1.api.Resource;
 
 import com.team1O1.api.Tag.*;
 import com.team1O1.api.Folder.FolderRepository;
+import com.team1O1.api.Folder.Folder;
+import com.team1O1.api.Folder.FolderController.FolderList;
+import com.team1O1.api.Folder.FolderController.FolderViewLimited;
 import com.team1O1.api.History.*;
 
 // import static org.junit.jupiter.api.DynamicTest.stream;
@@ -378,13 +381,26 @@ public class ResourceController {
     }
 
     @GetMapping ("/{resourceId}/save/{userId}")
-    public ResponseEntity<String> isSaved (@PathVariable Long resourceId,
+    public ResponseEntity<FolderList> isSaved (@PathVariable Long resourceId,
             @PathVariable Long userId){
         if (savedRepository.existsByUserIdAndResourceId(userId,resourceId)) { // no double-likes
-            return ResponseEntity.status(HttpStatus.OK).body(folderRepository.findByNumberAndUserId( savedRepository.findFolderIdByUserIdAndResourceId(userId,resourceId),userId).getTitle());
+            List<FolderViewLimited> fl = new ArrayList<>();
+            List<SavedResource> s = savedRepository.findByUserIdAndResourceId(userId, resourceId);
+            for (SavedResource resource : s) {
+                fl.add(new FolderViewLimited(userId, folderRepository.findByNumberAndUserId(resource.getNumber(),userId).getTitle()
+                , resource.getNumber()));
+            }
+            return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
         } else {
-            return ResponseEntity.status(HttpStatus.OK).body("Not Saved.");
+            return ResponseEntity.status(HttpStatus.OK).build();
         }
     }
 
 }
+/*
+        List<FolderViewLimited> fl = new ArrayList<>();
+        for (Folder folder : f) {
+            fl.add(new FolderViewLimited(userId, folder.getTitle(), folder.getNumber()));
+        }
+        return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
+*/

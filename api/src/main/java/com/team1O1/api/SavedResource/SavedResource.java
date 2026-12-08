@@ -55,5 +55,8 @@ public class SavedResource {
     public void setResourceId(Long id) {
         this.resourceId = id;
     }
+    public Long getNumber(){
+        return folderId;
+    }
 
 }
