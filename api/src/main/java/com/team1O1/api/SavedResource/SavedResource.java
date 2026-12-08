@@ -12,7 +12,8 @@ public class SavedResource {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long like_resource_id;
+    @Column(name = "saved_resource_id")
+    private Long id;
 
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long userId;

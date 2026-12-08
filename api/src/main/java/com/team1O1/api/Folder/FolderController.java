@@ -40,9 +40,9 @@ public class FolderController{
             LocalDateTime created) {}
 
     public record FolderViewLimited(
-        @JsonProperty("Id") Long id,
+        @JsonProperty("userId") Long id,
         String title,
-        Long number
+        Long folderNumber
     ){}
     public record FolderList(
             List<FolderViewLimited> folders){}
@@ -50,7 +50,7 @@ public class FolderController{
     @PostMapping(path = "/{userId}/folder", consumes = "application/json")
     public void postFolder(@PathVariable int userId, @RequestBody Folder folder){
         Long i = folderRepository.countByUserId(userId);
-        folder.setNumber(i+1);
+        folder.setNumber(i);
         folderRepository.save(folder);
     }  
 

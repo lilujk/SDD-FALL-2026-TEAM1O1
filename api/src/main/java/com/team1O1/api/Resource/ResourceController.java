@@ -1,6 +1,7 @@
 package com.team1O1.api.Resource;
 
 import com.team1O1.api.Tag.*;
+import com.team1O1.api.Folder.FolderRepository;
 import com.team1O1.api.History.*;
 
 // import static org.junit.jupiter.api.DynamicTest.stream;
@@ -80,7 +81,8 @@ public class ResourceController {
     private ResourceLikeRepository resourceLikeRepository;
     @Autowired
     private SavedResourcedRepository savedRepository;
-
+    @Autowired
+    private FolderRepository folderRepository;
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
     public record ResourcePatch(String title, String description, String link, Integer free) {
@@ -360,18 +362,29 @@ public class ResourceController {
 
     // }
 
-    @PostMapping("/{resourceId}/save")
-    public ResponseEntity<String> saveResource(@PathVariable("resourceId") Long id,
-            @RequestBody SavedResource resource) {
+    @PostMapping("/{resourceId}/save/{userId}/{folderId}")
+    public ResponseEntity<String> saveResource(@PathVariable Long resourceId,
+            @PathVariable Long userId, @PathVariable Long folderId) {
         // add if exists by rid and uid then duplicate error
-        if (!savedRepository.existsByUserIdAndResourceId(resource.getuserId(),id)) { // no double-likes
-           savedRepository.save(resource);
+        if (!savedRepository.existsByUserIdAndResourceId(userId,resourceId)) { // no double-likes
+           savedRepository.save(new SavedResource(userId,resourceId,folderId));
+            return ResponseEntity.status(HttpStatus.OK).build();
         } else {
-            resourceLikeRepository.deleteByResourceIdAndUserId(id, resource.getuserId());
+            savedRepository.deleteByResourceIdAndUserId(resourceId, userId);
         }
-        savedRepository.save(resource);
+        // savedRepository.save(resource);
         return ResponseEntity.status(HttpStatus.OK).build();
 
+    }
+
+    @GetMapping ("/{resourceId}/save/{userId}")
+    public ResponseEntity<String> isSaved (@PathVariable Long resourceId,
+            @PathVariable Long userId){
+        if (savedRepository.existsByUserIdAndResourceId(userId,resourceId)) { // no double-likes
+            return ResponseEntity.status(HttpStatus.OK).body(folderRepository.findByNumberAndUserId( savedRepository.findFolderIdByUserIdAndResourceId(userId,resourceId),userId).getTitle());
+        } else {
+            return ResponseEntity.status(HttpStatus.OK).body("Not Saved.");
+        }
     }
 
 }

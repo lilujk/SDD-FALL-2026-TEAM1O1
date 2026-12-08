@@ -13,6 +13,8 @@ public interface SavedResourcedRepository extends JpaRepository<SavedResource, L
     List<SavedResource> findByUserIdAndFolderId(Long userId, Long folderId);
 
     boolean existsByUserIdAndResourceId(Long userId, Long resourceId);
+    Long findFolderIdByUserIdAndResourceId(Long userId, Long resourceId);
+
 
     @Transactional
   void deleteByResourceIdAndUserId(Long resourceId, Long userId);
