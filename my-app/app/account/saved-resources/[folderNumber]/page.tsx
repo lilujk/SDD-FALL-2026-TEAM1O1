@@ -148,7 +148,9 @@ export default function FolderContents() {
       <div className="ml-3">
          <div className="flex flex-row gap-3 ml-5">
             <img src="/folder.png" alt="" className="h-8 w-8 object-contain mt-0.5" />
-            <h1 className="text-black text-3xl mb-2"> {folderTitle || "Saved Resources"} </h1>
+            <h1 className="text-black text-3xl mb-2"> {folderTitle === "Saved Resources" || !folderTitle
+               ? "Uncategorized Saved Resources"
+               : folderTitle} </h1>
          </div>
          <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
           {error && <p className="text-red-600">{error}</p>}

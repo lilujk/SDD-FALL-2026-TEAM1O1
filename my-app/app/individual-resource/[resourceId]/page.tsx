@@ -81,10 +81,9 @@ export default function IndividualResource() {
   const [saveBusy, setSaveBusy] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [createFolderOpen, setCreateFolderOpen] = useState(false);
+  const [hasInitializedSaveMenu, setHasInitializedSaveMenu] = useState(false);
 
-  const defaultFolder = folders.find(
-    (folder) => folder.title === "Saved Resources"
-  );
+  const defaultFolder = folders.find((folder) => folder.folderNumber === 0);
 
   async function handleOpenSaveMenu() {
     if (saveMenuOpen) {
@@ -97,6 +96,7 @@ export default function IndividualResource() {
     setFolders([]);
     setNewFolderTitle("");
     setCreateFolderOpen(false);
+    
 
     try {
       const { session, userId } = await checkSession();
@@ -116,9 +116,7 @@ export default function IndividualResource() {
       ]);
 
       const userFolders: SavedFolder[] = folderData.folders;
-      const defaultFolder = userFolders.find(
-        (folder) => folder.title === "Saved Resources"
-      );
+      const defaultFolder = userFolders.find((folder) => folder.folderNumber === 0);
 
       if (!defaultFolder) {
         throw new Error("Could not find your Saved Resources folder.");
@@ -128,14 +126,16 @@ export default function IndividualResource() {
         (folder: { folderNumber: number }) => folder.folderNumber
       );
 
-      if (!savedNumbers.includes(defaultFolder.folderNumber)) {
+      if (!hasInitializedSaveMenu && savedNumbers.length === 0) {
         await addResourceToFolder(userId, defaultFolder.folderNumber, resourceId);
         savedNumbers.push(defaultFolder.folderNumber);
       }
 
+      setHasInitializedSaveMenu(true);
+
       setSavedFolderNumbers([...new Set(savedNumbers)]);
       setFolders(userFolders);
-      setIsSaved(true);
+      setIsSaved(savedNumbers.length > 0);
     } catch (err) {
       setSaveError(
         err instanceof Error ? err.message : "Could not save this resource."
@@ -157,11 +157,12 @@ export default function IndividualResource() {
     try {
       await addResourceToFolder(saveUserId, folderNumber, resourceId);
 
-      setSavedFolderNumbers((current) =>
-        checked
-          ? [...new Set([...current, folderNumber])]
-          : current.filter((number) => number !== folderNumber)
-      );
+      const updatedNumbers = checked
+        ? [...new Set([...savedFolderNumbers, folderNumber])]
+        : savedFolderNumbers.filter((number) => number !== folderNumber);
+
+      setSavedFolderNumbers(updatedNumbers);
+      setIsSaved(updatedNumbers.length > 0);
     } catch (err) {
       setSaveError(
         err instanceof Error ? err.message : "Could not update this folder."
@@ -493,15 +494,20 @@ const handleLeaveReview = async () => {
             <>
               <fieldset disabled={saveBusy} className="mt-3 grid max-h-48 gap-2 overflow-y-auto">
                 <label className="flex items-center gap-2">
-                  <input type="checkbox" checked disabled />
-                  Uncategorized saves
+                  <input
+                    type="checkbox"
+                    checked={savedFolderNumbers.includes(0)}
+                    disabled={saveBusy}
+                    onChange={(event) =>
+                      void handleFolderCheckboxChange(0, event.currentTarget.checked)
+                    }
+                  />
+                  Uncategorized Saved Resources
                 </label>
 
                 {folders
-                  .filter((folder) => folder.title !== "Saved Resources")
+                  .filter((folder) => folder.folderNumber !== 0)
                   .map((folder, index) => {
-                    const alreadySaved = savedFolderNumbers.includes(folder.folderNumber);
-
                     return (
                       <label
                         key={`${folder.title}-${index}`}

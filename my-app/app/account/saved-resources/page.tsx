@@ -105,7 +105,7 @@ export default function Account() {
                 <img src="/folder.png" alt="" className="h-8 w-8 object-contain" />
                 <p className="text-black">
                   {folder.title === "Saved Resources"
-                    ? "Uncategorized saves"
+                    ? "Uncategorized Saved Resources"
                     : folder.title}
                 </p>
               </a>
