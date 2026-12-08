@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { postUser } from "../../lib/api.js";
+import ErrorBanner from "@/components/ErrorBanner";
 
 export default function Signup() {
   const router = useRouter();
@@ -15,24 +16,38 @@ export default function Signup() {
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
+  event.preventDefault();
+  setError("");
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
+  const passwordMeetsRequirements =
+    password.length >= 8 &&
+    /[0-9]/.test(password) &&
+    /[A-Z]/.test(password) &&
+    /[a-z]/.test(password) &&
+    /[^A-Za-z0-9\s]/.test(password);
 
-    setLoading(true);
-    try {
-      await postUser({ username, email, password });
-      router.replace("/account-management/login");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not create account.");
-    } finally {
-      setLoading(false);
-    }
+  if (!passwordMeetsRequirements) {
+    setError(
+      "Your password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number, and a special symbol."
+    );
+    return;
   }
+
+  if (password !== confirmPassword) {
+    setError("The passwords don't match. Please enter the same password in both fields.");
+    return;
+  }
+
+  setLoading(true);
+  try {
+    await postUser({ username, email, password });
+    router.replace("/account-management/login");
+  } catch {
+    setError("We couldn't create your account. Please check your details and try again.");
+  } finally {
+    setLoading(false);
+  }
+}
 
   return (
     <div className="flex justify-center">
@@ -42,6 +57,12 @@ export default function Signup() {
         </h1>
 
         <form onSubmit={handleSubmit}>
+          {error && (
+            <div className="mx-4 my-8">
+              <ErrorBanner message={error} />
+            </div>
+          )}
+          
           <div className="m-2 mt-3 mb-5 flex flex-col px-2">
             <label htmlFor="username">Username</label>
             <input
@@ -76,6 +97,10 @@ export default function Signup() {
               onChange={(event) => setPassword(event.target.value)}
               className="rounded-md border border-gray-400 px-1 py-0.5"
             />
+            <p className="mt-1 text-sm text-gray-600">
+              At least 8 characters, with an uppercase letter, a lowercase letter, a
+              number, and a special symbol.
+            </p>
           </div>
 
           <div className="m-2 mb-5 flex flex-col px-2">
@@ -89,8 +114,6 @@ export default function Signup() {
               className="rounded-md border border-gray-400 px-1 py-0.5"
             />
           </div>
-
-          {error && <p className="mx-4 mb-3 text-red-600">{error}</p>}
 
           <div className="flex items-center justify-between">
             <p className="m-2 mb-5 px-2 text-sm">

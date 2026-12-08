@@ -6,17 +6,24 @@ import { useParams } from "next/navigation";
 import { getResource, getResourceSearch, getTag } from "../../lib/api.js";
 import { ResourceTagProps } from "@/components/ResourceTag";
 import ResourceListing from "@/components/ResourceListing";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 type Resource = {
   id: number | string;
   title: string;
   description: string;
   link: string;
-  tags?: ResourceTagProps[];
-  medium?: ResourceTagProps[];
-  warnings?: ResourceTagProps[];
-  price?: string;
+  tags?: Array<number | string> | null;
+  medium?: number | null;
+  access?: number | null;
+  free?: number | null;
+  warnings?: ResourceTagProps[] | null;
+  price?: string | null;
+  displayTags?: ResourceTagProps[];
 };
+
+const toTitleCase = (text: string) => text.trim().toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+
 
 export default function IndividualTag() {
     const { tagId } = useParams<{ tagId: string }>();
@@ -48,7 +55,12 @@ export default function IndividualTag() {
                 const fetchedResources = await Promise.all(
                     resourceIds.map(async (id: number | string) => {
                         const { data } = await getResource(id);
-                        return { ...data, id: data.id ?? id };
+
+                        return {
+                        ...data,
+                        id: data.id ?? id,
+                        displayTags: await getResourceDisplayTags(data),
+                        };
                     })
                 );
 
@@ -67,9 +79,9 @@ export default function IndividualTag() {
     }, [tagId]);
 
     return (
-        <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-8">
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-black px-4 py-8">
             <div className="mb-6 text-center">
-                <p className="text-5xl">Tag: {tagName}</p>
+                <p className="text-5xl">{toTitleCase(tagName)}</p>
                 <p className="mt-2 text-2xl">Posted Resources</p>
             </div>
 
@@ -81,14 +93,7 @@ export default function IndividualTag() {
                 )}
 
                 {resources.map((resource) => {
-                    const tags = [
-                        ...(resource.tags ?? []),
-                        ...(resource.medium ?? []),
-                        ...(resource.price
-                            ? [{ name: resource.price, type: "price" as const }]
-                            : []),
-                        ...(resource.warnings ?? []),
-                    ];
+                    const tags = resource.displayTags ?? [];
 
                     return (
                         <div key={resource.id} className="flex items-center gap-3">

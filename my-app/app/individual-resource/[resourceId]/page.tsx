@@ -11,9 +11,14 @@ import WriteCommentModal from "@/components/WriteCommentModal";
 
 import { useParams, useRouter } from "next/navigation";
 
-import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, toggleCommentLike, getUserCommentLikeStatus } from "../../lib/api.js";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
-type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
+import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, getTag, getUserCommentLikeStatus } from "../../lib/api.js";
+
+type ResourceTagData = Pick<
+  ResourceTagProps,
+  "name" | "type" | "id" | "isReal"
+>;
 
 type Review = {
   commentId: number;
@@ -28,6 +33,32 @@ type SavedFolder = {
   title: string;
   folderNumber: number;
 };
+
+const accessToPrice: Record<number, string> = {
+  0: "Free",
+  1: "Free with Registration",
+  2: "Freemium",
+  3: "Premium",
+};
+
+ const mediumMappings: Record<string, number> = {
+      "Video": 0,
+      "Book": 1,
+      "Web Tool": 2,
+      "Application": 3,
+      "Article": 4,
+      "Reference": 5,
+      "Blog": 6,
+      "Course": 7,
+      "Podcast": 8,
+      "Game": 9,
+      "Image": 10,
+      "Forum": 11,
+  };
+
+const mediumNameById = Object.fromEntries(
+  Object.entries(mediumMappings).map(([name, id]) => [id, name])
+) as Record<number, string>;
 
 /* This page creates the structure for individual resource pages across the site
  *  Each page follows this same layout, but contains details specific to that resource
@@ -53,11 +84,8 @@ export default function IndividualResource() {
   const [author, setAuthor] = useState("");
   const [link, setLink] = useState("");
   const [thumbnail, setThumbnail] = useState("");
-  const [tags, setTags] = useState<ResourceTagData[]>([]);
-  const [warnings, setWarnings] = useState<ResourceTagData[]>([]);
-  const [medium, setMedium] = useState<ResourceTagData[]>([]);
+  const [displayTags, setDisplayTags] = useState<ResourceTagProps[]>([]);
   const [likes, setLikes] = useState(0);
-  const [price, setPrice] = useState("");
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -327,11 +355,13 @@ export default function IndividualResource() {
         setAuthor(user.username);
         setLink(resource.link);
         setThumbnail(resource.thumbnail);
-        setTags(resource.tags ?? []);
-        setWarnings(resource.warnings ?? []);
-        setMedium(resource.medium ?? []);
+        
+        const resolvedTags = await getResourceDisplayTags(resource);
+
+        if (cancelled) return;
+        setDisplayTags(resolvedTags);
+        
         setTitle(resource.title);
-        setPrice(resource.price);
 
         try {
           const { session, userId } = await checkSession();
@@ -631,27 +661,13 @@ const handleLeaveReview = async () => {
       <div>
         <h2 className="text-black font-bold">TAGS</h2>
         <div className="mt-2 flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <ResourceTag key={`tag-${tag.name}`} name={tag.name} type={tag.type} />
-          ))}
-
-          {medium.map((medium) => (
+          {displayTags.map((tag, index) => (
             <ResourceTag
-              key={`media-${medium.name}`}
-              name={medium.name}
-              type={medium.type}
-            />
-          ))}
-
-          {price && (
-            <ResourceTag key="price" name={price} type="price" />
-          )}
-
-          {warnings.map((warning) => (
-            <ResourceTag
-              key={`warning-${warning.name}`}
-              name={warning.name}
-              type={warning.type}
+              key={`${tag.type}-${tag.id ?? tag.name}-${index}`}
+              name={tag.name}
+              type={tag.type}
+              isReal={tag.isReal}
+              id={tag.id}
             />
           ))}
         </div>

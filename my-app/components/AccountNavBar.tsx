@@ -11,7 +11,6 @@ export default function AccountNavBar() {
         <Link className="p-2 w-full border-1 border-solid border-black rounded-lg transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100" href="/account/edit-profile">Edit Profile</Link>
         <Link className="p-2 w-full border-1 border-solid border-black rounded-lg transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100" href="/account/your-resources">Your Resources</Link>
         <Link className="p-2 w-full border-1 border-solid border-black rounded-lg transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100" href="/account/saved-resources">Saved Resources</Link>
-        <Link className="p-2 w-full border-1 border-solid border-black rounded-lg transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100" href="/account/saved-tags">Saved Tags</Link>
         <Link className="p-2 w-full border-2 border-green-600 bg-green-100 rounded-lg text-green-600 transition-transform duration-150 hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100" href="/add-resource">Add Resource</Link>    </nav>
   );
 }
