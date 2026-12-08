@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { getSession, getResource, getUserFolderContents, addResourceToFolder } from "../../../lib/api.js";
+import AccountNavBar from "@/components/AccountNavBar";
+import ResourceListing from "@/components/ResourceListing";
+import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+
+type Resource = {
+  id: number | string;
+  title: string;
+  description: string;
+  link: string;
+  tags?: ResourceTagProps[];
+  medium?: ResourceTagProps[];
+  warnings?: ResourceTagProps[];
+  price?: string;
+};
+
+export default function FolderContents() {
+  const router = useRouter();
+
+  const [error, setError] = useState("");
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [resources, setResources] = useState<Resource[]>([]);
+
+  const [refreshFolder, setRefreshFolder] = useState(0);
+
+  const { folderNumber } = useParams<{ folderNumber: string }>();
+  const [folderTitle, setFolderTitle] = useState("");
+
+  const [currentUserId, setCurrentUserId] = useState<string>();
+  const [removingResourceId, setRemovingResourceId] =
+  useState<number | string | null>(null);
+
+  // On page load, fetch the resources that this user has saved to this folder
+  useEffect(() => {
+   let cancelled = false;
+
+   async function loadFolder() {
+      try {
+         const { data: sessionData } = await getSession();
+         if (cancelled) return;
+
+         if (sessionData.session !== true) {
+         router.replace("/account-management/login");
+         return;
+         }
+
+         const userId = sessionData.userId;
+         if (!userId) {
+         setError("Could not determine your user ID");
+         return;
+         }
+
+         setCurrentUserId(userId);
+
+         const folderNumberValue = Number(folderNumber);
+         if (!Number.isInteger(folderNumberValue) || folderNumberValue < 0) {
+         setError("Invalid folder number");
+         return;
+         }
+
+         const { data: folder } = await getUserFolderContents(
+         userId,
+         folderNumberValue
+         );
+
+         const loadedResources = await Promise.all(
+         (folder.contents as number[]).map(async (resourceId) => {
+            try {
+               const { data: resource } = await getResource(resourceId);
+
+               return {
+               ...resource,
+               id: resource.id ?? resource.Id ?? resourceId,
+               };
+            } catch (err) {
+               const status =
+               typeof err === "object" && err !== null && "response" in err
+                  ? (err as { response?: { status?: number } }).response?.status
+                  : undefined;
+
+               if (status === 404) return null;
+               throw err;
+            }
+         })
+         );
+
+         if (!cancelled) {
+         setFolderTitle(folder.title);
+         setResources(
+            loadedResources.filter(
+               (resource): resource is Resource => resource !== null
+            )
+         );
+         }
+      } catch (err) {
+         if (!cancelled) {
+         setError(
+            err instanceof Error ? err.message : "Failed to load folder contents"
+         );
+         }
+      } finally {
+         if (!cancelled) setCheckingSession(false);
+      }
+   }
+
+   void loadFolder();
+
+   return () => {
+      cancelled = true;
+   };
+   }, [folderNumber, router, refreshFolder]);
+
+   async function handleUnsave(resourceId: number | string) {
+      if (!currentUserId || removingResourceId !== null) return;
+
+      setRemovingResourceId(resourceId);
+      setError("");
+
+      try {
+         await addResourceToFolder(
+            currentUserId,
+            Number(folderNumber),
+            resourceId
+         );
+
+         setRefreshFolder((current) => current + 1);
+      } catch (err) {
+         setError(
+            err instanceof Error
+            ? err.message
+            : "Could not remove resource from this folder."
+         );
+      } finally {
+         setRemovingResourceId(null);
+      }
+   }
+
+  if (checkingSession) return null;
+
+  return (
+    <div className="flex flex-row">
+      <AccountNavBar />
+
+      <div className="ml-3">
+         <div className="flex flex-row gap-3 ml-5">
+            <img src="/folder.png" alt="" className="h-8 w-8 object-contain mt-0.5" />
+            <h1 className="text-black text-3xl mb-2"> {folderTitle || "Saved Resources"} </h1>
+         </div>
+         <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
+          {error && <p className="text-red-600">{error}</p>}
+
+          {/* If the user hasn't yet viewed any resources, display this message */}
+          {!error && resources.length === 0 && (
+            <p className="text-black">You haven’t saved any resources to this folder yet.</p>
+          )}
+
+          {/* Display each resource in the folder */}
+          {resources.map((resource) => {
+            const tags = [
+              ...(resource.tags ?? []),
+              ...(resource.medium ?? []),
+              ...(resource.price
+                ? [{ name: resource.price, type: "price" as const }]
+                : []),
+              ...(resource.warnings ?? []),
+            ];
+
+            {/* Use resource listing cards to display the saved resources */}
+            return (
+               <div key={resource.id} className="flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                     <ResourceListing
+                     title={resource.title}
+                     description={resource.description}
+                     tags={tags}
+                     link={`/individual-resource/${resource.id}`}
+                     />
+                  </div>
+
+                  <button
+                     type="button"
+                     onClick={() => void handleUnsave(resource.id)}
+                     disabled={removingResourceId === resource.id}
+                     aria-label={`Remove ${resource.title} from this folder`}
+                     className="mr-5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 hover:bg-gray-100 cursor-pointer disabled:opacity-50"                  >
+                     <img
+                     src="/bookmark-x.png"
+                     alt=""
+                     className="h-6 w-6 object-contain"
+                     />
+                  </button>
+               </div>
+               );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
