@@ -34,22 +34,17 @@ import com.team1O1.api.Resource.ResourceController.ResourceView;
 @RequestMapping("/user")
 public class UserController {
 
+//================ Repositories ===================
     @Autowired
     private UserRepository userRepository;
-
     @Autowired
     private HistoryRepository historyRepository;
-
     @Autowired
-    private SavedResourcedRepository savedRepository;
-
-    @Autowired 
     private FolderRepository folderRepository;
-    private static final LocalDateTime NOW = LocalDateTime.of(2025, 11, 13, 0, 0);
-
     public record UserPatch(String username, String email, String password, String bio) {
     }
 
+//========= helper records and functions ==============
     /**
      * User. image is always null for now. created: seconds since the Unix epoch.
      * Passwords are never returned.
@@ -73,6 +68,14 @@ public class UserController {
     public record HistoryRequest(Long resourceId) {
     }
 
+    private UserView toView(User r) {
+        return new UserView(r.getId(), r.getUsername(), r.getEmail(), r.getPassword(), r.getBio(), r.getCreated());
+    }
+
+ //=============== routes ====================   
+    
+    // ---------------- account basics + editing -----------------
+    //POST /user
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<String> postUser(@RequestBody User user) {
         userRepository.save(user);
@@ -80,10 +83,10 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body("ok");
     }
 
-    // add thing in mapping to indicate it generates json
-    @GetMapping(path = "/{id}")
-    public ResponseEntity<UserView> getUser(@PathVariable Long id) {
-        Optional<User> u = userRepository.findById(id);
+    //GET /user/{userId}
+    @GetMapping(path = "/{userId}")
+    public ResponseEntity<UserView> getUser(@PathVariable Long userId) {
+        Optional<User> u = userRepository.findById(userId);
         if (u.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new UserView(-1l, "", "", "", "", LocalDateTime.now()));
@@ -93,64 +96,10 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    // @GetMapping(path = "{userId}/folder/{id}")
-    // public List<Long> getfolder(@PathVariable("id") Long id, @PathVariable
-    // ("userId") Long userId) {
-    // return savedRepository.findByUserId(userId).stream()
-    // .map(SavedResource::getResourceId)
-    // .toList();
-    // }
-
-    //
-
-    private UserView toView(User r) {
-        return new UserView(r.getId(), r.getUsername(), r.getEmail(), r.getPassword(), r.getBio(), r.getCreated());
-    }
-
-    // ---------- viewing history ----------
-
-    // GET /user/{userId}/history -> [{ "resourceId": 5, "viewed":
-    // "2026-11-13T09:40:00" }, ...] newest first, max 20
-    @GetMapping(path = "/{userId}/history")
-    public List<HistoryItem> getHistory(@PathVariable("userId") Long userId) {
-        return historyRepository.findTop20ByUserIdOrderByViewedDesc(userId).stream()
-                .map(h -> new HistoryItem(h.getResourceId(), h.getViewed()))
-                .toList();
-    }
-
-    // POST /user/{userId}/history body: { "resourceId": 5 }
-    // Call this when the user opens a resource page. Viewing the same resource
-    // again moves it to the top.
-    // @PostMapping(path = "/{userId}/history", consumes = "application/json")
-    // public ResponseEntity<HistoryItem> addToHistory(@PathVariable("userId") Long
-    // userId,
-    // @RequestBody HistoryRequest body) {
-    // if (body == null || body.resourceId() == null) {
-    // return ResponseEntity.badRequest().build();
-    // }
-    // History h = historyRepository.findByUserIdAndResourceId(userId,
-    // body.resourceId())
-    // .orElseGet(() -> new History(userId, body.resourceId()));
-    // h.setViewed(LocalDateTime.now());
-    // History saved = historyRepository.save(h);
-    // return ResponseEntity.ok(new HistoryItem(saved.getResourceId(),
-    // saved.getViewed()));
-    // }
-
-    // DELETE /user/{userId}/history -> clears the user's history
-    @DeleteMapping(path = "/{userId}/history")
-    public ResponseEntity<Void> clearHistory(@PathVariable("userId") Long userId) {
-        historyRepository.deleteByUserId(userId);
-        return ResponseEntity.noContent().build();
-    }
-
-    // ------------ account basics + editing --------------
-
     // PATCH/{userid}->200
     // with the
     // updated User,404 if it doesn'texist
     @PatchMapping(path = "/{userId}", consumes = "application/json")
-
     public ResponseEntity<UserView> updateUser(@PathVariable("userId") Long id,
             @RequestBody UserPatch patch) {
         Optional<User> found = userRepository.findById(id);
@@ -171,4 +120,24 @@ public class UserController {
         User saved = userRepository.save(u);
         return ResponseEntity.ok(toView(saved));
     }
+
+    // ----------------------- viewing history --------------------------
+
+    // GET /user/{userId}/history -> [{ "resourceId": 5, "viewed":
+    // "2026-11-13T09:40:00" }, ...] newest first, max 20
+    @GetMapping(path = "/{userId}/history")
+    public List<HistoryItem> getHistory(@PathVariable("userId") Long userId) {
+        return historyRepository.findTop20ByUserIdOrderByViewedDesc(userId).stream()
+                .map(h -> new HistoryItem(h.getResourceId(), h.getViewed()))
+                .toList();
+    }
+
+    // DELETE /user/{userId}/history -> clears the user's history
+    @DeleteMapping(path = "/{userId}/history")
+    public ResponseEntity<Void> clearHistory(@PathVariable("userId") Long userId) {
+        historyRepository.deleteByUserId(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+
 }
