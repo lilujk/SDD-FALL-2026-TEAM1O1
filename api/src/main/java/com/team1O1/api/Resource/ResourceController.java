@@ -1,40 +1,669 @@
 package com.team1O1.api.Resource;
 
-import org.springframework.web.bind.annotation.*;
+import com.team1O1.api.Tag.*;
+import com.team1O1.api.Folder.FolderRepository;
+import com.team1O1.api.Folder.Folder;
+import com.team1O1.api.Folder.FolderController.FolderList;
+import com.team1O1.api.Folder.FolderController.FolderViewLimited;
+import com.team1O1.api.History.*;
+import com.team1O1.api.Resource.ResourceController.ValidateLinkBody;
+
+// import static org.junit.jupiter.api.DynamicTest.stream;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.team1O1.api.ResourceLikes.ResourceLike;
+import com.team1O1.api.ResourceLikes.ResourceLikeRepository;
+import com.team1O1.api.SavedResource.SavedResource;
+import com.team1O1.api.SavedResource.SavedResourcedRepository;
+import com.team1O1.api.Taggings.Tagging;
+import com.team1O1.api.Taggings.TaggingsRepository;
+import com.team1O1.api.User.User;
+import com.team1O1.api.User.UserRepository;
+
+import jakarta.transaction.Transactional;
+
+import com.team1O1.api.User.UserController.UserView;
+
+/*
+Routes:
+
+GET     /resource
+GET     /resource/{id}      returns resource with {id}
+POST    /resource           creates and saves resource
+POST    /resource
+PATCH   /resource
+DELETE  /resource
+*/
 
 @RestController
-@RequestMapping ("/resource")
+@RequestMapping("/resource")
 public class ResourceController {
-    
+    // ========================= Repositories ===================================
+    // These are tables in the database that will be called in this class
+    @Autowired
+    private ResourceRepository resourceRepository;
+    @Autowired
+    private TagRepository tagRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private HistoryRepository historyRepository;
+
+    private ResourceView toView(Resource r) {
+        List<Tagging> taggings = taggingsRepository.findByResourceId(r.getId());
+        Long[] tagStrings = new Long[taggings.size()];
+        int i = 0;
+        for (Tagging t : taggings) {
+            tagStrings[i++] = t.getTagId();
+        }
+
+        return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
+                warningCodes(r.getWarning()), r.getAccess(), r.getMedium(), r.getDescription(),
+                r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(),
+                r.getValidateLink(), r.getCreated());
+    }
+
+    @Autowired
+    private TaggingsRepository taggingsRepository;
+    @Autowired
+    private ResourceLikeRepository resourceLikeRepository;
+    @Autowired
+    private SavedResourcedRepository savedRepository;
+    @Autowired
+    private FolderRepository folderRepository;
+
+    // ========================= Records ====================================
+    // This defines the json that is returned to the front end
+    public record ResourcePatch(String title, String description, String link, Integer free,
+            Integer medium, List<Integer> warnings, List<String> tags) {
+    }
+
+    public record ResourceView(
+            @JsonProperty("Id") Long id,
+            @JsonProperty("title") String title,
+            @JsonProperty("userId") Long userId,
+            @JsonProperty("tags") Long[] tags,
+            @JsonProperty("warnings") List<Integer> warnings,
+            @JsonProperty("free") Integer free,
+            @JsonProperty("medium") Integer medium,
+            @JsonProperty("description") String description,
+            @JsonProperty("link") String link,
+            @JsonProperty("thumbnail") String thumbnail,
+            @JsonProperty("approved") boolean approved,
+            @JsonProperty("validateLink") boolean validateLink,
+            @JsonProperty("created") LocalDateTime created) {
+    }
+
+    public record ResourceList(
+            @JsonProperty("resourceId") List<Long> resourceId) {
+    }
+
+    /** Body of POST /resource/{id}/like. Temporary until login is wired up. */
+    public record LikeRequest(Long userId) {
+    }
+
+    public record ValidateLinkBody(Boolean validateLink) {
+    }
+
+    public record ResourcePost(
+            String title,
+            Long userId,
+            String description,
+            String link,
+            Boolean approved,
+            Integer access,
+            Integer medium,
+            List<Integer> warnings,
+            List<String> tags) {
+    }
+
+    // ========================= Routes ========================================
+
+    // array of ids
+    // ResourceList
+    /**
+     * getAllResourceIds
+     * <p>
+     * takes in specific resource id, gets and returns list of resource ids for
+     * every resource
+     * 
+     * 
+     * @param none the id of the resource
+     * @return list of resource ids
+     * 
+     */
+    @GetMapping(path = "/ids")
+    public List<Long> getAllResourceIds() {
+        return resourceRepository.findAll().stream()
+                .map(Resource::getId)
+                .toList();
+    }
+
+    // GET /resource/{resourceId}/validate-link -> 200 { "validateLink": false } |
+    // 404
+    /**
+     * getValidateLink
+     * <p>
+     * takes in specific resource id, gets value of whether or not this resource
+     * link has been manually validated by user, returns status 200 -ok &
+     * validateLinkBody containing validation value
+     * 
+     * 
+     * @param resourceId the id of the resource
+     * @return validateLinkBody & status 200 - ok
+     * 
+     */
+    @GetMapping("/{resourceId}/validate-link")
+    public ResponseEntity<ValidateLinkBody> getValidateLink(@PathVariable("resourceId") Long resourceId) {
+        return resourceRepository.findById(resourceId)
+                .map(r -> ResponseEntity.ok(new ValidateLinkBody(r.getValidateLink())))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // POST /resource/{resourceId}/validate-link/toggle -> 200 { "validateLink":
+    // true/false } | 404 (false by default)
+    /**
+     * toggleValidateLink
+     * <p>
+     * takes in specific resource id, toggles value of whether or not this resource
+     * link has been manually validated by user, returns status 200 -ok
+     * 
+     * 
+     * @param resourceId the id of the resource
+     * @return status 200 - ok
+     * 
+     */
+    @PostMapping("/{resourceId}/validate-link/toggle")
+    public ResponseEntity<ValidateLinkBody> toggleValidateLink(@PathVariable("resourceId") Long resourceId) {
+        Optional<Resource> found = resourceRepository.findById(resourceId);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Resource r = found.get();
+        r.setValidateLink(!Boolean.TRUE.equals(r.getValidateLink()));
+        resourceRepository.save(r);
+        return ResponseEntity.ok(new ValidateLinkBody(r.getValidateLink()));
+    }
+
+    // helper function to save views
+    /**
+     * captureView
+     * <p>
+     * takes in specific user id and resource id, adds this view to resource
+     * history, void return
+     * 
+     * 
+     * @param id         the id of the resource
+     * @param resourceId resourceId of the resource to capture view for
+     * 
+     * 
+     */
+    @PostMapping(path = "/{resourceId}/viewed/{userId}")
+    public void captureView(@PathVariable Long userId, @PathVariable Long resourceId) {
+        History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
+                .orElseGet(() -> new History(userId, resourceId));
+        h.setViewed(LocalDateTime.now());
+        historyRepository.save(h);
+    }
+
+    // find by id ****OLD
+    /**
+     * getResource
+     * <p>
+     * takes in specific resource id of resource and gets this resource
+     * 
+     * 
+     * @param id the id of the resource
+     * @return status 200 - ok or not found
+     * 
+     */
     @GetMapping(path = "/{id}")
-    public String getResource(@PathVariable int id){
-        return "TODO: get resource";
+    public ResponseEntity<ResourceView> getResource(@PathVariable Long id) {
+        Optional<Resource> r = resourceRepository.findById(id);
+        if (r.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(null);
+        }
+        Resource rsc = r.get();
+
+        List<Tagging> taggings = taggingsRepository.findByResourceId(rsc.getId());
+        Long[] tagStrings = new Long[taggings.size()];
+        int i = 0;
+        for (Tagging t : taggings) {
+            tagStrings[i++] = t.getTagId();
+        }
+
+        ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
+                warningCodes(rsc.getWarning()), rsc.getAccess(), rsc.getMedium(), rsc.getDescription(),
+                rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(),
+                rsc.getValidateLink(), rsc.getCreated());
+
+        return ResponseEntity.ok(rv);
     }
 
-    @PostMapping(path = "/{id}", consumes = "application/json")
-    public String postResource(@PathVariable int id, @RequestBody Resource resource){
-        return "TODO: post resource";
+    private void applyTags(Long resourceId, List<String> names) {
+        if (names == null)
+            return;
 
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String n : names) {
+            if (n == null)
+                continue;
+            String s = n.trim();
+            if (!s.isEmpty())
+                unique.putIfAbsent(s.toLowerCase(), s);
+        }
+
+        for (String s : unique.values()) {
+            Tag t = tagRepository.findByName(s).stream().findFirst()
+                    .orElseGet(() -> tagRepository.save(new Tag(s, 0)));
+            taggingsRepository.save(new Tagging(t.getId(), resourceId));
+        }
     }
 
+    private boolean isValidMedium(Integer m) {
+        return m == null || (m >= 0 && m <= 11);
+    }
+
+    private boolean isValidWarnings(List<Integer> codes) {
+        return codes == null || codes.stream().allMatch(c -> c != null && c >= 0 && c <= 3);
+    }
+
+    // list of codes -> stored mask (null = no warnings)
+    private Integer toWarningMask(List<Integer> codes) {
+        if (codes == null || codes.isEmpty())
+            return null;
+        int mask = 0;
+        for (Integer c : codes)
+            mask |= (1 << c);
+        return mask;
+    }
+
+    // stored mask -> list of codes, e.g. 9 -> [0, 3]
+    private List<Integer> warningCodes(Integer mask) {
+        List<Integer> out = new ArrayList<>();
+        if (mask == null)
+            return out;
+        for (int i = 0; i <= 3; i++) {
+            if ((mask & (1 << i)) != 0)
+                out.add(i);
+        }
+        return out;
+    }
+
+    /**
+     * postResource
+     * <p>
+     * takes in specific JSON body Resource of the resource to
+     * save, adds this resource
+     * 
+     * 
+     * @param resource JSON Resource body of the resource to save
+     * @return status 200 - ok
+     * 
+     */
+    // import org.springframework.transaction.annotation.Transactional;
+    @Transactional
+    @PostMapping(path = "", consumes = "application/json")
+    public ResponseEntity<Long> postResource(@RequestBody ResourcePost req) {
+        if (req == null || req.title() == null || req.title().isBlank()
+                || req.userId() == null || req.link() == null || req.link().isBlank()
+                || req.medium() == null || !isValidMedium(req.medium())
+                || !isValidWarnings(req.warnings())) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        String link = req.link().trim();
+        if (!link.startsWith("http://") && !link.startsWith("https://")) {
+            link = "https://" + link;
+        }
+
+        Resource r = new Resource(req.title(), req.userId(),
+                req.description() == null ? "" : req.description(),
+                link,
+                Boolean.TRUE.equals(req.approved()),
+                req.access() == null ? 0 : req.access(),
+                req.medium());
+        r.setWarning(toWarningMask(req.warnings()));
+
+        Resource saved = resourceRepository.save(r);
+        applyTags(saved.getId(), req.tags());
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved.getId());
+    }
+    // @PostMapping(path = "", consumes = "application/json")
+    // public ResponseEntity<Long> postResource(@RequestBody Resource resource) {
+    // resourceRepository.save(resource);
+    // return ResponseEntity.status(HttpStatus.CREATED).body(resource.getId());
+    // }
+
+    // PATCH /resource/{id} -> 200 with the updated resource, 404 if it doesn't
+    // exist
+    /**
+     * updateResource
+     * <p>
+     * takes in specified resource id & JSON ResourcePatch patch and updates the
+     * specified resource with the changed data, returns 200 with the updated
+     * resource, 404 if it doesn't exist
+     * 
+     * @param id    the id of the resource to update
+     * @param patch the JSON ResourcePatch specifying the changed components
+     * @return 200 with the updated resource, 404 if it doesn't exist
+     * 
+     */
+    @Transactional
     @PatchMapping(path = "/{id}", consumes = "application/json")
-    public String updateResource(@PathVariable int id, @RequestBody Resource resource){
-        return "TODO: update resource";
+    public ResponseEntity<ResourceView> updateResource(@PathVariable("id") Long id,
+            @RequestBody ResourcePatch patch) {
+        if (!isValidMedium(patch.medium()) || !isValidWarnings(patch.warnings())) {
+            return ResponseEntity.badRequest().build();
+        }
+        Optional<Resource> found = resourceRepository.findById(id);
+        if (found.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        Resource r = found.get();
+
+        if (patch.title() != null)
+            r.setTitle(patch.title());
+        if (patch.description() != null)
+            r.setDescription(patch.description());
+        if (patch.link() != null)
+            r.setLink(patch.link());
+        if (patch.free() != null)
+            r.setAccess(patch.free());
+        if (patch.medium() != null)
+            r.setMedium(patch.medium());
+        if (patch.warnings() != null) // null = unchanged, [] = clear all warnings
+            r.setWarning(toWarningMask(patch.warnings()));
+
+        Resource saved = resourceRepository.save(r);
+
+        // null = leave tags alone, [] = remove all tags, otherwise replace the whole
+        // set
+        if (patch.tags() != null) {
+            taggingsRepository.deleteByResourceId(id);
+            taggingsRepository.flush();
+            applyTags(id, patch.tags());
+        }
+        return ResponseEntity.ok(toView(saved));
     }
 
+    /**
+     * deleteResource
+     * <p>
+     * takes in specified resource id and deletes the corresponding resource
+     * 
+     * @param id the id of the resource to delete
+     * @return status 200 - ok
+     * 
+     */
     @DeleteMapping(path = "/{id}")
-    public String deleteResource(@PathVariable int id){
-        return "TODO: delete resource";
+    public ResponseEntity<String> deleteResource(@PathVariable Long id) {
+        if (!resourceRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Resource not found");
+        }
+
+        resourceRepository.deleteById(id);
+        return ResponseEntity.status(HttpStatus.OK).body("Resource deleted");
     }
 
-    @PutMapping(path = "/{id}/like")
-    public String likeResource(@PathVariable int id){
-        return "TODO: put resource like";
+    // findByuserId ->
+    /**
+     * findResourceByUser
+     * <p>
+     * takes in specified user id, finds the set of resources
+     * authored by the corresponding user, then returns list of resource id's
+     * 
+     * @param userId the userId of the author of the resources to find
+     * @return list of resource id's
+     * 
+     */
+    @GetMapping("/user/{userId}")
+    public List<Long> findResourceByUser(@PathVariable("userId") Long userId) {
+        return resourceRepository.findByUserId(userId).stream()
+                .map(Resource::getId)
+                .toList();
     }
-     
-    @GetMapping (path ="/testing/{id}")
-    public String testing(@PathVariable int id){
-       return "testing id:"+id; 
+
+    /**
+     * findResourceByAuthor
+     * <p>
+     * takes in specified author name, finds the set of resources
+     * authored by that name, then returns list of resource id's
+     * 
+     * @param name the name of the author of the resources to find
+     * @return list of resource id's
+     * 
+     */
+    @GetMapping("/author/{name}")
+    public List<Long> findResourceByAuthor(@PathVariable("name") String name) {
+        List<User> l = userRepository.findByUsername(name);
+        if (l.size() == 0) {
+            return List.of();
+        }
+        return resourceRepository.findByUserId(l.getFirst().getId()).stream()
+                .map(Resource::getId)
+                .toList();
     }
-    
+
+    /**
+     * filterByPrice
+     * <p>
+     * takes in specified price, finds the set of resources
+     * in that price category, and returns list of resource
+     * id's
+     * 
+     * @param price the price category of the resources to find
+     * @return list of resource id's
+     * 
+     */
+    @GetMapping("/price/{price}")
+    public ResponseEntity<String> filterByPrice(int price) {
+        return ResponseEntity.status(HttpStatus.OK).body("");
+    }
+
+    // GET /resource/tags/{tagName} -> [1, 4, 9] : IDs of every resource with that
+    // tag ([] if none)
+    /**
+     * findResourceByTag
+     * <p>
+     * takes in specific tag name, finds the set of resources
+     * with that tag, and returns list of resource
+     * 
+     * 
+     * @return list of resource id's
+     * 
+     */
+    @GetMapping("/tags/{tagName}")
+    public List<Long> findResourceByTag(@PathVariable("tagName") String tagName) {
+        return resourceRepository.findIdsWithTags(List.of(tagName)).stream()
+                .map(Number::longValue)
+                .toList();
+    }
+
+    /**
+     * searchResources
+     * <p>
+     * takes in specif ic JSON Search body, finds the set of resources
+     * with the specified title, author, or tags given by that body, and returns
+     * list of resource
+     * id's corresponding to the search query
+     * 
+     * @param search the JSON S ear ch body
+     * @return list of resource id's
+     * 
+     */
+    @PostMapping("/search")
+    public List<Long> searchResources(@RequestBody Search search) {
+        List<Long> fin = new ArrayList<Long>();
+        // List<Long> title = new ArrayList<Long>();
+        List<Long> author = new ArrayList<Long>();
+        List<Long> tags = new ArrayList<Long>();
+        // search by title
+        if (search.getTitle() != "") {
+            fin = resourceRepository.findByTitle(search.getTitle()).stream().map(Resource::getId).toList();
+        }
+        // search by author
+        if (search.getAuthor() != "") {
+            author = findResourceByAuthor(search.getAuthor());
+            if (search.getTitle() != "") {
+                fin = author.stream().distinct().filter(fin::contains).toList();
+            } else {
+                fin = author;
+            }
+        }
+        // search by tags
+        if (search.getTag() != "") {
+            List<String> tagList = Arrays.asList(search.getTag().split(",", -1));
+            for (String t : tagList) {
+                List<Tag> tag = tagRepository.findByName(t);
+                if (tag.isEmpty()) {
+                    continue;
+                }
+                Long tid = tag.getFirst().getId();
+                tags = taggingsRepository.findByTagId(tid).stream().map(Tagging::getResourceId).toList();
+            }
+            if (search.getTitle() != "" || search.getAuthor() != "") {
+                fin = tags.stream().distinct().filter(fin::contains).toList();
+            } else {
+                fin = tags;
+            }
+        }
+        if (search.getAuthor() == "" && search.getTitle() == "" && search.getTag() == "") {
+            fin = getAllResourceIds();
+        }
+
+        return fin;
+    }
+
+    /**
+     * .stream().distinct().filter(fin::contains).toList()
+     * Adds the resource to the user's history, or moves it to the top if it's
+     * already there.
+     */
+
+    // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
+    // count, 404 if no such resource
+    /**
+     * likeResource
+     * <p>
+     * takes in specific resource id and user id, toggles the like corresponding to
+     * this user (new like or deletes like per this user) and returns
+     * count of total likes per this resource id
+     * 
+     * @param id     the id of the resource to be liked
+     * @param userId th user id doing the liking
+     * @return updated count of total likes on this resource
+     * 
+     */
+    @PostMapping("/{id}/like/{userId}")
+    public ResponseEntity<Long> likeResource(@PathVariable("id") Long id, @PathVariable Long userId) {
+        if (!resourceRepository.existsById(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        if (!resourceLikeRepository.existsByResourceIdAndUserId(id, userId)) { // no double-likes
+            resourceLikeRepository.save(new ResourceLike(userId, id));
+        } else {
+            resourceLikeRepository.deleteByResourceIdAndUserId(id, userId);
+        }
+        return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
+    }
+
+    // like count
+    /**
+     * getlike
+     * <p>
+     * takes in specific resource id and user id, gets and returns the boolean
+     * status of this user liking the resource or not
+     * 
+     * 
+     * @param id the id of the resource
+     * 
+     * 
+     */
+    @GetMapping("/{id}/like/{userId}")
+    public ResponseEntity<Boolean> getLike(@PathVariable("id") Long id, @PathVariable("userId") Long userId) {
+        return ResponseEntity.ok(resourceLikeRepository.existsByResourceIdAndUserId(id, userId));
+    }
+
+    /**
+     * getLikeCount
+     * <p>
+     * 
+     * 
+     * @param id the id of the resource
+     * @return updated count of total likes on this resource
+     * 
+     */
+    @GetMapping("/{id}/like")
+    public ResponseEntity<Long> getLikeCount(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
+    }
+
+    /**
+     * saveResource
+     * <p>
+     * takes in specific resource id and JSON body SavedResource of resource to
+     * save, adds this resource if there is no duplicate by user and resource id
+     * 
+     * 
+     * @param id       the id of the resource
+     * @param resource JSON SavedResource body of the resource to save
+     * @return status 200 - ok
+     * 
+     */
+    @PostMapping("/{resourceId}/save/{userId}/{folderId}")
+    public ResponseEntity<String> saveResource(@PathVariable Long resourceId,
+            @PathVariable Long userId, @PathVariable Long folderId) {
+        // add if exists by rid and uid then duplicate error
+        if (!savedRepository.existsByUserIdAndResourceIdAndFolderId(userId, resourceId, folderId)) { // no double-likes
+            savedRepository.save(new SavedResource(userId, resourceId, folderId));
+            return ResponseEntity.status(HttpStatus.OK).build();
+        } else {
+            savedRepository.deleteByResourceIdAndUserIdAndFolderId(resourceId, userId, folderId);
+        }
+        // savedRepository.save(resource);
+        return ResponseEntity.status(HttpStatus.OK).build();
+
+    }
+
+    @GetMapping("/{resourceId}/save/{userId}")
+    public ResponseEntity<FolderList> isSaved(@PathVariable Long resourceId,
+            @PathVariable Long userId) {
+        if (savedRepository.existsByUserIdAndResourceId(userId, resourceId)) { // no double-likes
+            List<FolderViewLimited> fl = new ArrayList<>();
+            List<SavedResource> s = savedRepository.findByUserIdAndResourceId(userId, resourceId);
+            for (SavedResource resource : s) {
+                fl.add(new FolderViewLimited(userId,
+                        folderRepository.findByNumberAndUserId(resource.getNumber(), userId).getTitle(),
+                        resource.getNumber()));
+            }
+            return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
+        } else {
+            return ResponseEntity.status(HttpStatus.OK).build();
+        }
+    }
+
 }
