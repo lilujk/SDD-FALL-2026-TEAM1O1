@@ -57,6 +57,9 @@ public class Resource {
     @Column(name = "medium_tag", nullable = false, columnDefinition = "TINYINT UNSIGNED CHECK (medium_tag BETWEEN 0 AND 11)")
     private Integer medium = 0;
 
+    @Column(name = "warning_tag", nullable = false, columnDefinition = "TINYINT UNSIGNED CHECK (warning_tag BETWEEN 0 AND 3)")
+    private Integer warning = 0;
+
     @Column(name = "`create`", nullable = false) // `create` is a reserved word, so it's quoted
     private LocalDateTime created;
 
@@ -79,13 +82,16 @@ public class Resource {
      *                    member of staff
      * @param access      the paid access level of the resource
      */
-    public Resource(String title, Long userId, String description, String link, Boolean approved, Integer access) {
+    public Resource(String title, Long userId, String description, String link, Boolean approved, Integer access,
+            Integer medium) {
         this.title = title;
         this.userId = userId;
         this.description = description;
         this.link = link;
         this.approved = approved;
         this.access = access;
+        this.medium = medium;
+        // this.warning = warning;
         this.created = LocalDateTime.now();
 
     }
@@ -281,6 +287,24 @@ public class Resource {
      */
     public void setMedium(Integer medium) {
         this.medium = medium;
+    }
+
+    /**
+     * Returns the resource's warning type (0-3).
+     *
+     * @return the warning value
+     */
+    public Integer getWarning() {
+        return warning;
+    }
+
+    /**
+     * Sets the resource's warning type.
+     *
+     * @param warning a value from 0 to 3
+     */
+    public void setWarning(Integer warning) {
+        this.warning = warning;
     }
 
     /**
