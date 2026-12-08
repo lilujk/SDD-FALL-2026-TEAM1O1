@@ -6,14 +6,14 @@ import Link from 'next/link';
 
 // A preset list of featured topics for new users to browse, in case they are unsure where to start 
 const FeaturedTopicsTags = [
-  <ResourceTag key="1" name="Watercolor" type="medium" />,
-  <ResourceTag key="2" name="Fish" type="topical" />,
-  <ResourceTag key="3" name="Oil" type="medium" />,
-  <ResourceTag key="4" name="Landscape" type="topical" />,
-  <ResourceTag key="5" name="Graphite" type="medium" />,
-  <ResourceTag key="6" name="Architecture" type="topical" />,
-  <ResourceTag key="7" name="Project Hail Mary" type="topical" />,
-  <ResourceTag key="8" name="Free" type="price" />,
+  <ResourceTag key="watercolor" name="Watercolor" type="topical" isReal id="1" />,
+  <ResourceTag key="fish" name="Fish" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="oil" name="Oil" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="landscape" name="Landscape" type="topical" isReal id="3" />,
+  <ResourceTag key="graphite" name="Graphite" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="architecture" name="Architecture" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="project-hail-mary" name="Project Hail Mary" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="free" name="Amazing" type="topical" isReal id="TAG_ID" />,
 ];
 
 export default function Home() {

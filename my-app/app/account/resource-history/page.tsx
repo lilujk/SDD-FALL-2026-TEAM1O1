@@ -10,6 +10,7 @@ import {
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 type HistoryItem = {
   resourceId: number | string;
@@ -21,10 +22,13 @@ type Resource = {
   title: string;
   description: string;
   link: string;
-  tags?: ResourceTagProps[];
-  medium?: ResourceTagProps[];
-  warnings?: ResourceTagProps[];
-  price?: string;
+  tags?: Array<number | string> | null;
+  medium?: number | null;
+  access?: number | null;
+  free?: number | null;
+  warnings?: ResourceTagProps[] | null;
+  price?: string | null;
+  displayTags?: ResourceTagProps[];
   viewed: string;
 };
 
@@ -82,11 +86,13 @@ export default function ResourceHistory() {
             (historyItems as HistoryItem[]).map(async (item) => {
               try {
                 const { data: resource } = await getResource(item.resourceId);
+                const displayTags = await getResourceDisplayTags(resource);
 
                 return {
                   ...resource,
                   id: resource.id ?? item.resourceId,
                   viewed: item.viewed,
+                  displayTags,
                 };
               } catch (err) {
                 const status =
@@ -132,19 +138,12 @@ export default function ResourceHistory() {
 
           {/* If the user hasn't yet viewed any resources, display this message */}
           {!error && resources.length === 0 && (
-            <p className="text-black">You haven’t viewed any resources yet.</p>
+            <p className="text-black">You haven't viewed any resources yet.</p>
           )}
 
           {/* Display each resource from the viewing history - they should be ordered most recent to least */}
           {resources.map((resource) => {
-            const tags = [
-              ...(resource.tags ?? []),
-              ...(resource.medium ?? []),
-              ...(resource.price
-                ? [{ name: resource.price, type: "price" as const }]
-                : []),
-              ...(resource.warnings ?? []),
-            ];
+            const tags = resource.displayTags ?? [];
 
             {/* Use resource listing cards to display the viewing history */}
             return (
@@ -156,7 +155,7 @@ export default function ResourceHistory() {
                 <ResourceListing
                   title={resource.title}
                   description={resource.description}
-                  tags={tags}
+                  tags={resource.displayTags ?? []}
                   link={`/individual-resource/${resource.id}`}
                 />
               </div>

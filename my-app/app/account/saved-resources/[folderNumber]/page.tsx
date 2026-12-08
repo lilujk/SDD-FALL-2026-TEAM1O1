@@ -6,16 +6,20 @@ import { getSession, getResource, getUserFolderContents, addResourceToFolder } f
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 type Resource = {
   id: number | string;
   title: string;
   description: string;
   link: string;
-  tags?: ResourceTagProps[];
-  medium?: ResourceTagProps[];
-  warnings?: ResourceTagProps[];
-  price?: string;
+  tags?: Array<number | string> | null;
+  medium?: number | null;
+  access?: number | null;
+  free?: number | null;
+  warnings?: ResourceTagProps[] | null;
+  price?: string | null;
+  displayTags?: ResourceTagProps[];
 };
 
 export default function FolderContents() {
@@ -71,10 +75,12 @@ export default function FolderContents() {
          (folder.contents as number[]).map(async (resourceId) => {
             try {
                const { data: resource } = await getResource(resourceId);
+               const displayTags = await getResourceDisplayTags(resource);
 
                return {
                ...resource,
                id: resource.id ?? resource.Id ?? resourceId,
+               displayTags,
                };
             } catch (err) {
                const status =
@@ -157,19 +163,12 @@ export default function FolderContents() {
 
           {/* If the user hasn't yet viewed any resources, display this message */}
           {!error && resources.length === 0 && (
-            <p className="text-black">You haven’t saved any resources to this folder yet.</p>
+            <p className="text-black">You haven't saved any resources to this folder yet.</p>
           )}
 
           {/* Display each resource in the folder */}
           {resources.map((resource) => {
-            const tags = [
-              ...(resource.tags ?? []),
-              ...(resource.medium ?? []),
-              ...(resource.price
-                ? [{ name: resource.price, type: "price" as const }]
-                : []),
-              ...(resource.warnings ?? []),
-            ];
+            const tags = resource.displayTags ?? [];
 
             {/* Use resource listing cards to display the saved resources */}
             return (
@@ -178,7 +177,7 @@ export default function FolderContents() {
                      <ResourceListing
                      title={resource.title}
                      description={resource.description}
-                     tags={tags}
+                     tags={resource.displayTags ?? []}
                      link={`/individual-resource/${resource.id}`}
                      />
                   </div>

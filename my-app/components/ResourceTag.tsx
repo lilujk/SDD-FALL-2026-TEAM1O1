@@ -41,7 +41,11 @@ export default function ResourceTag({
         : "bg-gray-100"
       : backgroundColors[type];
 
-  const className = `rounded-[0.5vw] px-2 py-1 text-center text-black ${backgroundColor} cursor-pointer`;
+  const isInteractive = Boolean(onClick || (isReal && id !== ""));
+
+  const className = `inline-flex items-center justify-center rounded-[0.5vw] px-2 py-1 text-center text-black no-underline ${backgroundColor} ${
+    isInteractive ? "cursor-pointer" : "cursor-default"
+  }`;
 
   if (onClick) {
     return (
