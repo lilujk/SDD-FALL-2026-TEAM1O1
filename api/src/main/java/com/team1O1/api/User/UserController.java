@@ -13,22 +13,15 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.team1O1.api.SavedResource.SavedResource;
-import com.team1O1.api.SavedResource.SavedResourcedRepository;
-import com.team1O1.api.Taggings.Tagging;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 
 import com.team1O1.api.Folder.Folder;
 import com.team1O1.api.Folder.FolderRepository;
-import com.team1O1.api.History.History;
 import com.team1O1.api.History.HistoryRepository;
-import com.team1O1.api.Resource.ResourceController.ResourcePatch;
-import com.team1O1.api.Resource.ResourceController.ResourceView;
 
 @RestController
 @RequestMapping("/user")

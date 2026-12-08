@@ -24,8 +24,8 @@ public class SavedResource {
     @Column(name = "folder_id", nullable = false, updatable = false)
     private Long folderId;
 
-    // @Column(name = "created", nullable = false)
-    // private LocalDateTime created;
+    @Column(name = "created", nullable = false)
+    private LocalDateTime created;
     
 
     // Constructors
@@ -36,7 +36,7 @@ public class SavedResource {
         this.userId = userId;
         this.resourceId = resourceId;
         this.folderId =folderId;
-        // this.created = LocalDateTime.now();
+        this.created = LocalDateTime.now();
     }
 
     // Getters and Setters
