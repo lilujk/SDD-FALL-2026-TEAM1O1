@@ -118,19 +118,10 @@ public class ResourceController {
     public record ValidateLinkBody(Boolean validateLink) {
     }
 
-    // --- Helper Function to turn Resource to ResourceView ---
-    // private ResourceView toView(Resource r) {
-    // return new ResourceView(r.getId(), r.getTitle(), r.getUserId(),
-    // r.getDescription(),
-    // r.getLink(), Boolean.TRUE.equals(r.getApproved()), r.getAccess(),
-    // r.getCreated());
-    // }
     // ========================= Routes ========================================
 
     // array of ids
-    // ? is this suppoused to return a list of longs or is it suppoused to be
     // ResourceList
-    // ? also why /ids and not just empty so its GET /resource
     @GetMapping(path = "/ids")
     public List<Long> getAllResourceIds() {
         return resourceRepository.findAll().stream()
@@ -194,19 +185,6 @@ public class ResourceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
 
-    // @GetMapping("/{id}")
-    // public ResponseEntity<ResourceView> getResource(@PathVariable("id") Long id,
-    // @RequestParam(name = "userId", required = false) Long userId) {
-    // Optional<Resource> found = resourceRepository.findById(id);
-    // if (found.isEmpty()) {
-    // return ResponseEntity.notFound().build();
-    // }
-    // if (userId != null) {
-    // recordView(userId, id);
-    // }
-    // return ResponseEntity.ok(toView(found.get()));
-    // }
-
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<Long> postResource(@RequestBody Resource resource) {
         resourceRepository.save(resource);
@@ -236,11 +214,6 @@ public class ResourceController {
         Resource saved = resourceRepository.save(r);
         return ResponseEntity.ok(toView(saved));
     }
-    // @PatchMapping(path = "/{id}", consumes = "application/json")
-    // public String updateResource(@PathVariable long id, @RequestBody Resource
-    // resource) {
-    // return "TODO: update resource";
-    // }
 
     @DeleteMapping(path = "/{id}")
     public ResponseEntity<String> deleteResource(@PathVariable Long id) {
@@ -363,7 +336,6 @@ public class ResourceController {
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }
 
-    // }
 
     @PostMapping("/{resourceId}/save/{userId}/{folderId}")
     public ResponseEntity<String> saveResource(@PathVariable Long resourceId,
@@ -397,10 +369,3 @@ public class ResourceController {
     }
 
 }
-/*
-        List<FolderViewLimited> fl = new ArrayList<>();
-        for (Folder folder : f) {
-            fl.add(new FolderViewLimited(userId, folder.getTitle(), folder.getNumber()));
-        }
-        return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
-*/
