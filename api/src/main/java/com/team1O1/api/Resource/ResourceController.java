@@ -81,7 +81,7 @@ public class ResourceController {
         }
 
         return new ResourceView(r.getId(), r.getTitle(), r.getUserId(), tagStrings,
-                null /* warnings */, r.getAccess(), r.getMedium(), r.getWarning(), r.getDescription(),
+                warningCodes(r.getWarning()), r.getAccess(), r.getMedium(), r.getDescription(),
                 r.getLink(), null /* thumbnail */, r.getApproved().booleanValue(),
                 r.getValidateLink(), r.getCreated());
     }
@@ -98,7 +98,7 @@ public class ResourceController {
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
     public record ResourcePatch(String title, String description, String link, Integer free,
-            Integer medium, Integer warning, List<String> tags) {
+            Integer medium, List<Integer> warnings, List<String> tags) {
     }
 
     public record ResourceView(
@@ -106,10 +106,9 @@ public class ResourceController {
             @JsonProperty("title") String title,
             @JsonProperty("userId") Long userId,
             @JsonProperty("tags") Long[] tags,
-            @JsonProperty("warnings") String[] warnings,
+            @JsonProperty("warnings") List<Integer> warnings,
             @JsonProperty("free") Integer free,
             @JsonProperty("medium") Integer medium,
-            @JsonProperty("warning") Integer warning,
             @JsonProperty("description") String description,
             @JsonProperty("link") String link,
             @JsonProperty("thumbnail") String thumbnail,
@@ -137,7 +136,7 @@ public class ResourceController {
             Boolean approved,
             Integer access,
             Integer medium,
-            Integer warning,
+            List<Integer> warnings,
             List<String> tags) {
     }
 
@@ -257,7 +256,7 @@ public class ResourceController {
         }
 
         ResourceView rv = new ResourceView(rsc.getId(), rsc.getTitle(), rsc.getUserId(), tagStrings,
-                null /* warnings */, rsc.getAccess(), rsc.getMedium(), rsc.getWarning(), rsc.getDescription(),
+                warningCodes(rsc.getWarning()), rsc.getAccess(), rsc.getMedium(), rsc.getDescription(),
                 rsc.getLink(), null /* thumbnail */, rsc.getApproved().booleanValue(),
                 rsc.getValidateLink(), rsc.getCreated());
 
@@ -288,8 +287,30 @@ public class ResourceController {
         return m == null || (m >= 0 && m <= 11);
     }
 
-    private boolean isValidWarning(Integer w) {
-        return w == null || (w >= 0 && w <= 3);
+    private boolean isValidWarnings(List<Integer> codes) {
+        return codes == null || codes.stream().allMatch(c -> c != null && c >= 0 && c <= 3);
+    }
+
+    // list of codes -> stored mask (null = no warnings)
+    private Integer toWarningMask(List<Integer> codes) {
+        if (codes == null || codes.isEmpty())
+            return null;
+        int mask = 0;
+        for (Integer c : codes)
+            mask |= (1 << c);
+        return mask;
+    }
+
+    // stored mask -> list of codes, e.g. 9 -> [0, 3]
+    private List<Integer> warningCodes(Integer mask) {
+        List<Integer> out = new ArrayList<>();
+        if (mask == null)
+            return out;
+        for (int i = 0; i <= 3; i++) {
+            if ((mask & (1 << i)) != 0)
+                out.add(i);
+        }
+        return out;
     }
 
     /**
@@ -309,7 +330,8 @@ public class ResourceController {
     public ResponseEntity<Long> postResource(@RequestBody ResourcePost req) {
         if (req == null || req.title() == null || req.title().isBlank()
                 || req.userId() == null || req.link() == null || req.link().isBlank()
-                || !isValidMedium(req.medium()) || !isValidWarning(req.warning())) {
+                || req.medium() == null || !isValidMedium(req.medium())
+                || !isValidWarnings(req.warnings())) {
             return ResponseEntity.badRequest().build();
         }
 
@@ -323,8 +345,8 @@ public class ResourceController {
                 link,
                 Boolean.TRUE.equals(req.approved()),
                 req.access() == null ? 0 : req.access(),
-                req.medium() == null ? 0 : req.medium()); // change to req.medium() once it's required
-        r.setWarning(req.warning() == null ? 0 : req.warning());
+                req.medium());
+        r.setWarning(toWarningMask(req.warnings()));
 
         Resource saved = resourceRepository.save(r);
         applyTags(saved.getId(), req.tags());
@@ -354,7 +376,7 @@ public class ResourceController {
     @PatchMapping(path = "/{id}", consumes = "application/json")
     public ResponseEntity<ResourceView> updateResource(@PathVariable("id") Long id,
             @RequestBody ResourcePatch patch) {
-        if (!isValidMedium(patch.medium()) || !isValidWarning(patch.warning())) {
+        if (!isValidMedium(patch.medium()) || !isValidWarnings(patch.warnings())) {
             return ResponseEntity.badRequest().build();
         }
         Optional<Resource> found = resourceRepository.findById(id);
@@ -373,8 +395,8 @@ public class ResourceController {
             r.setAccess(patch.free());
         if (patch.medium() != null)
             r.setMedium(patch.medium());
-        if (patch.warning() != null)
-            r.setWarning(patch.warning());
+        if (patch.warnings() != null) // null = unchanged, [] = clear all warnings
+            r.setWarning(toWarningMask(patch.warnings()));
 
         Resource saved = resourceRepository.save(r);
 
@@ -382,7 +404,7 @@ public class ResourceController {
         // set
         if (patch.tags() != null) {
             taggingsRepository.deleteByResourceId(id);
-            taggingsRepository.flush(); // make the delete hit the database before re-inserting
+            taggingsRepository.flush();
             applyTags(id, patch.tags());
         }
         return ResponseEntity.ok(toView(saved));
