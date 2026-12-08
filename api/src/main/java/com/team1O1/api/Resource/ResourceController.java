@@ -369,11 +369,11 @@ public class ResourceController {
     public ResponseEntity<String> saveResource(@PathVariable Long resourceId,
             @PathVariable Long userId, @PathVariable Long folderId) {
         // add if exists by rid and uid then duplicate error
-        if (!savedRepository.existsByUserIdAndResourceId(userId,resourceId)) { // no double-likes
+        if (!savedRepository.existsByUserIdAndResourceIdAndFolderId(userId,resourceId,folderId)) { // no double-likes
            savedRepository.save(new SavedResource(userId,resourceId,folderId));
             return ResponseEntity.status(HttpStatus.OK).build();
         } else {
-            savedRepository.deleteByResourceIdAndUserId(resourceId, userId);
+            savedRepository.deleteByResourceIdAndUserIdAndFolderId(resourceId, userId, folderId);
         }
         // savedRepository.save(resource);
         return ResponseEntity.status(HttpStatus.OK).build();

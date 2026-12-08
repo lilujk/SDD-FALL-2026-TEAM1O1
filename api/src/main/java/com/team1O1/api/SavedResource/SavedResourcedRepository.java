@@ -14,9 +14,11 @@ public interface SavedResourcedRepository extends JpaRepository<SavedResource, L
 
     boolean existsByUserIdAndResourceId(Long userId, Long resourceId);
     List<SavedResource> findByUserIdAndResourceId(Long userId, Long resourceId);
+    boolean existsByUserIdAndResourceIdAndFolderId(Long userId, Long resourceId,Long folderId);
+
 
 
     @Transactional
-  void deleteByResourceIdAndUserId(Long resourceId, Long userId);
+  void deleteByResourceIdAndUserIdAndFolderId(Long resourceId, Long userId, Long folderId);
     // Find all taggings with a specific resource ID
 }
