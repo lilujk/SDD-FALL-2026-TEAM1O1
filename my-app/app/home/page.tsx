@@ -6,14 +6,14 @@ import Link from 'next/link';
 
 // A preset list of featured topics for new users to browse, in case they are unsure where to start 
 const FeaturedTopicsTags = [
-  <ResourceTag key="watercolor" name="Watercolor" type="topical" isReal id="1" />,
-  <ResourceTag key="fish" name="Fish" type="topical" isReal id="TAG_ID" />,
-  <ResourceTag key="oil" name="Oil" type="topical" isReal id="TAG_ID" />,
-  <ResourceTag key="landscape" name="Landscape" type="topical" isReal id="3" />,
-  <ResourceTag key="graphite" name="Graphite" type="topical" isReal id="TAG_ID" />,
-  <ResourceTag key="architecture" name="Architecture" type="topical" isReal id="TAG_ID" />,
-  <ResourceTag key="project-hail-mary" name="Project Hail Mary" type="topical" isReal id="TAG_ID" />,
-  <ResourceTag key="free" name="Amazing" type="topical" isReal id="TAG_ID" />,
+  <ResourceTag key="calligraphy" name="Calligraphy" type="topical" isReal id="3" />,
+  <ResourceTag key="hues" name="Hues" type="topical" isReal id="7" />,
+  <ResourceTag key="digitalart" name="Digital Art" type="topical" isReal id="11" />,
+  <ResourceTag key="landscape" name="Landscape" type="topical" isReal id="17" />,
+  <ResourceTag key="sketching" name="Sketching" type="topical" isReal id="12" />,
+  <ResourceTag key="typography" name="Typography" type="topical" isReal id="10" />,
+  <ResourceTag key="humanbody" name="Human Body" type="topical" isReal id="15" />,
+  <ResourceTag key="painting" name="Painting" type="topical" isReal id="16" />,
 ];
 
 export default function Home() {
