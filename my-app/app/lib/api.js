@@ -24,7 +24,6 @@ export const getResourceFolderStatus = (userID, resourceID) => api.get(`/resourc
 export const getUserFolderContents = (userID, folderNumber) => api.get(`/user/${userID}/folder/${folderNumber}`);
 export const postUserFolder = (userID, folder) => api.post(`/user/${userID}/folder`, folder);
 
-
 // USER SHARED RESOURCES ROUTES
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 
@@ -51,6 +50,9 @@ export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${re
 export const toggleCommentLike = (resourceID, commentID, userID) => api.post(`/resource/${resourceID}/comment/${commentID}/like/${userID}`);
 export const getCommentLikeCount = (resourceID, commentID) => api.get(`/resource/${resourceID}/comment/${commentID}/like`);
 export const getUserCommentLikeStatus = (resourceID, commentID, userID) => api.get(`/resource/${resourceID}/comment/${commentID}/like/${userID}`);
+
+// RESOURCE TAG ROUTES
+export const getTag = (tagID) => api.get(`/tag/${tagID}`);
 
 // SEARCH ROUTES
 export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);

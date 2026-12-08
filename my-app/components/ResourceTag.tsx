@@ -17,6 +17,8 @@ export type ResourceTagProps = {
   type: ResourceTagType;
   selected?: boolean;
   onClick?: () => void;
+  isReal?: boolean;
+  id?: string;
 };
 
 // Establishes the consistent styling for tags across all pages of the site
@@ -25,6 +27,8 @@ export default function ResourceTag({
   type,
   selected = false,
   onClick,
+  isReal = false,
+  id = "",
 }: ResourceTagProps) {
   const backgroundColor =
   type === "price" && onClick
@@ -50,6 +54,17 @@ export default function ResourceTag({
         {name}
       </button>
     );
+  }
+
+  if (isReal && id != "") {
+    return (
+      <Link
+        href={`/individual-tag/${id}`}
+        className={`${className} hover:brightness-95`}
+      >
+        {name}
+      </Link>
+    )
   }
 
   return <div className={className}>{name}</div>;

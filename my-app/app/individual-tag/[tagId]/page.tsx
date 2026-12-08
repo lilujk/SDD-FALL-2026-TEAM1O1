@@ -1,0 +1,109 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
+
+import { getResource, getResourceSearch, getTag } from "../../lib/api.js";
+import { ResourceTagProps } from "@/components/ResourceTag";
+import ResourceListing from "@/components/ResourceListing";
+
+type Resource = {
+  id: number | string;
+  title: string;
+  description: string;
+  link: string;
+  tags?: ResourceTagProps[];
+  medium?: ResourceTagProps[];
+  warnings?: ResourceTagProps[];
+  price?: string;
+};
+
+export default function IndividualTag() {
+    const { tagId } = useParams<{ tagId: string }>();
+    const [tagName, setTagName] = useState("");
+    const [resources, setResources] = useState<Resource[]>([]);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const load = async () => {
+            setError("");
+            setLoading(true);
+            try {
+                const { data: tagData } = await getTag(tagId);
+                console.log("tagData:", tagData);
+                console.log("typeof name:", typeof tagData?.name, tagData?.name);
+                                
+                if (cancelled) return;
+                setTagName(tagData.name);
+
+                const { data: resourceIds } = await getResourceSearch({
+                    title: "",
+                    author: "",
+                    tags: tagData.name,
+                });
+
+                const fetchedResources = await Promise.all(
+                    resourceIds.map(async (id: number | string) => {
+                        const { data } = await getResource(id);
+                        return { ...data, id: data.id ?? id };
+                    })
+                );
+
+                if (!cancelled) setResources(fetchedResources);
+            } catch (err) {
+                if (!cancelled) {
+                    setError(err instanceof Error ? err.message : "Something went wrong");
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        load();
+        return () => { cancelled = true; };
+    }, [tagId]);
+
+    return (
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-8">
+            <div className="mb-6 text-center">
+                <p className="text-5xl">Tag: {tagName}</p>
+                <p className="mt-2 text-2xl">Posted Resources</p>
+            </div>
+
+            <div className="mb-10 flex w-full min-w-0 flex-col gap-2 pb-32">
+                {error && <p className="text-center text-red-600">{error}</p>}
+
+                {!loading && !error && resources.length === 0 && (
+                    <p className="text-center text-black">No resources found.</p>
+                )}
+
+                {resources.map((resource) => {
+                    const tags = [
+                        ...(resource.tags ?? []),
+                        ...(resource.medium ?? []),
+                        ...(resource.price
+                            ? [{ name: resource.price, type: "price" as const }]
+                            : []),
+                        ...(resource.warnings ?? []),
+                    ];
+
+                    return (
+                        <div key={resource.id} className="flex items-center gap-3">
+                            <div className="min-w-0 flex-1">
+                                <ResourceListing
+                                    title={resource.title}
+                                    description={resource.description}
+                                    tags={tags}
+                                    link={`/individual-resource/${resource.id}`}
+                                />
+                            </div>
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
