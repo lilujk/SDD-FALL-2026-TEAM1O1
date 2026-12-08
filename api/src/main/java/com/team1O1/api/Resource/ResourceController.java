@@ -97,8 +97,8 @@ public class ResourceController {
 
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
-    public record ResourcePatch(String title, String description, String link, Integer free, Integer medium,
-            Integer warning) {
+    public record ResourcePatch(String title, String description, String link, Integer free,
+            Integer medium, Integer warning, List<String> tags) {
     }
 
     public record ResourceView(
@@ -350,9 +350,13 @@ public class ResourceController {
      * @return 200 with the updated resource, 404 if it doesn't exist
      * 
      */
+    @Transactional
     @PatchMapping(path = "/{id}", consumes = "application/json")
     public ResponseEntity<ResourceView> updateResource(@PathVariable("id") Long id,
             @RequestBody ResourcePatch patch) {
+        if (!isValidMedium(patch.medium()) || !isValidWarning(patch.warning())) {
+            return ResponseEntity.badRequest().build();
+        }
         Optional<Resource> found = resourceRepository.findById(id);
         if (found.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -367,8 +371,20 @@ public class ResourceController {
             r.setLink(patch.link());
         if (patch.free() != null)
             r.setAccess(patch.free());
+        if (patch.medium() != null)
+            r.setMedium(patch.medium());
+        if (patch.warning() != null)
+            r.setWarning(patch.warning());
 
         Resource saved = resourceRepository.save(r);
+
+        // null = leave tags alone, [] = remove all tags, otherwise replace the whole
+        // set
+        if (patch.tags() != null) {
+            taggingsRepository.deleteByResourceId(id);
+            taggingsRepository.flush(); // make the delete hit the database before re-inserting
+            applyTags(id, patch.tags());
+        }
         return ResponseEntity.ok(toView(saved));
     }
 
