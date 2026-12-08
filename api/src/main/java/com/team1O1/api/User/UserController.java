@@ -76,7 +76,7 @@ public class UserController {
     @PostMapping(path = "", consumes = "application/json")
     public ResponseEntity<String> postUser(@RequestBody User user) {
         userRepository.save(user);
-        folderRepository.save(new Folder("Saved Resource",user.getId(),"General saved resources",0l));
+        folderRepository.save(new Folder("Saved Resources",user.getId(),"General saved resources",0l));
         return ResponseEntity.status(HttpStatus.CREATED).body("ok");
     }
 
