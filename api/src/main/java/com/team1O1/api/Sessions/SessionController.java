@@ -26,7 +26,7 @@ public class SessionController {
         // Set a session attribute (e.g., username)
         String username = loginForm.getName();
         String password = loginForm.getPassword();
-        List<User> user= userRepository.findByUsername(username);
+        List<User> user = userRepository.findByUsername(username);
         if (user.size()!=0){
             User u = user.getFirst();
             if (u.getPassword().equals(password)){
