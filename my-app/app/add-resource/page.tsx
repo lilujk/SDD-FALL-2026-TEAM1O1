@@ -22,9 +22,35 @@ export default function AddResource() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [selectedPrice, setSelectedPrice] = useState("");
+  const [selectedMedium, setSelectedMedium] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
 
   const priceOptions = ["Free", "Freemium", "Premium"];
+  const mediumOptions = [ "Video", "Book", "Web Tool", "Application", "Article", "Reference", "Blog", "Course", "Podcast", "Game", "Image", "Forum", ]
+
+  const [warningTags, setWarningTags] = useState<string[]>([]);
+
+  const addWarningTag = () => {
+    const tag = toTitleCase(warningInput);
+    if (!tag) return;
+
+    setWarningTags((currentTags) =>
+      currentTags.includes(tag) ? currentTags : [...currentTags, tag]
+    );
+    setWarningInput("");
+  };
+  
+  const [topicalTags, setTopicalTags] = useState<string[]>([]);
+
+  const addTopicalTag = () => {
+    const tag = toTitleCase(topicalInput);
+    if (!tag) return;
+
+    setTopicalTags((currentTags) =>
+      currentTags.includes(tag) ? currentTags : [...currentTags, tag]
+    );
+    setTopicalInput("");
+  };
 
   // This function is used to check/verify that a user is signed in
   // Add resource functionality should only be allowed if the user has an account and is signed in
@@ -36,6 +62,8 @@ export default function AddResource() {
       return { session: false };
     }
   };
+
+  const toTitleCase = (text: string) => text.trim().toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
   
   useEffect(() => {
     let cancelled = false;
@@ -176,22 +204,120 @@ export default function AddResource() {
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
-            <p>Select Medium Tags</p>
-            <input name="Select Medium Tags" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
+            <p>Select Medium Tag</p>
+            <div className="flex flex-wrap gap-2">
+              {mediumOptions.map((medium) => (
+                <ResourceTag
+                  key={medium}
+                  name={medium}
+                  type="medium"
+                  selected={selectedMedium === medium}
+                  onClick={() => setSelectedMedium(medium)}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
             <p>Select Warning Tags</p>
-            <input name="Select Warning Tags" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
+
+            <div className="flex gap-2">
+              <input
+                name="Select Warning Tags"
+                value={warningInput}
+                onChange={(event) => setWarningInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addWarningTag();
+                  }
+                }}
+                className="min-w-0 flex-1 rounded-md border border-black-300 px-1 py-0.5"
+                placeholder="Type to create a warning tag"
+              />
+              <button
+                type="button"
+                onClick={addWarningTag}
+                className="rounded-md border text-bold bg-black text-white px-2 cursor-pointer"
+                aria-label="Add warning tag"
+              >
+                +
+              </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap gap-2">
+              {warningTags.map((tag, index) => (
+                <span
+                  key={`${tag}-${index}`}
+                  className="flex items-center gap-2 rounded-md bg-red-100 px-2 py-1"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setWarningTags((currentTags) =>
+                        currentTags.filter((_, tagIndex) => tagIndex !== index)
+                      )
+                    }
+                    className="cursor-pointer"
+                    aria-label={`Remove ${tag}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
             <p>Select Topical Tags</p>
-            <input 
-            name="Select Topical Tags" 
-            className="border-1 border-black-300 rounded-md px-1 py-0.5"
-            onChange={(event) => setTopicalInput(event.target.value)}>
-            </input>
+
+            <div className="flex gap-2">
+              <input
+                name="Select Topical Tags"
+                value={topicalInput}
+                onChange={(event) => setTopicalInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTopicalTag();
+                  }
+                }}
+                className="min-w-0 flex-1 rounded-md border border-black-300 px-1 py-0.5"
+                placeholder="Type to create a topical tag"
+              />
+              <button
+                type="button"
+                onClick={addTopicalTag}
+                className="rounded-md border bg-black px-2 text-white cursor-pointer"
+                aria-label="Add topical tag"
+              >
+                +
+              </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap gap-2">
+              {topicalTags.map((tag, index) => (
+                <span
+                  key={`${tag}-${index}`}
+                  className="flex items-center gap-2 rounded-md bg-gray-200 px-2 py-1"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTopicalTags((currentTags) =>
+                        currentTags.filter((_, tagIndex) => tagIndex !== index)
+                      )
+                    }
+                    className="cursor-pointer"
+                    aria-label={`Remove ${tag}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* AI Certification checkbox; user must agree to this statement to share their resource */}

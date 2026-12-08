@@ -47,6 +47,11 @@ export const toggleLike = (resourceID, userID) => api.post(`/resource/${resource
 export const getLikeCount = (resourceID) => api.get(`/resource/${resourceID}/like`);
 export const getUserLikeStatus = (resourceID, userID) => api.get(`/resource/${resourceID}/like/${userID}`);
 
+// COMMENT LIKE ROUTES
+export const toggleCommentLike = (resourceID, commentID, userID) => api.post(`/resource/${resourceID}/comment/${commentID}/like/${userID}`);
+export const getCommentLikeCount = (resourceID, commentID) => api.get(`/resource/${resourceID}/comment/${commentID}/like`);
+export const getUserCommentLikeStatus = (resourceID, commentID, userID) => api.get(`/resource/${resourceID}/comment/${commentID}/like/${userID}`);
+
 // SEARCH ROUTES
 export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);
 export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);

@@ -11,6 +11,7 @@ export default function Account() {
 
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
+  const [profilePicture, setProfilePicture] = useState("/artsy1.png");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
@@ -54,6 +55,8 @@ export default function Account() {
 
         setUsername(data.username);
         setBio(data.bio);
+        const pictureNumber = (Number(userId) % 6) || 6;
+        setProfilePicture(`/artsy${pictureNumber}.png`);
       } catch (err) {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to load profile");
@@ -89,39 +92,40 @@ export default function Account() {
   if (checkingSession) return null;
 
   return (
-    <div className="flex flex-row">
-      {/* Profile actions are displayed in the Account NavBar */}
-      <AccountNavBar />
-      {/* Profile details display */}
-      <div className="ml-3">
-        <div className="ml-5 mb-5 border-1 border-black border-solid w-225 h-75">
-          <div className="mx-20 my-8">
-            <div className="flex flex-row items-center gap-3 border-b-solid border-b-black border-b-2 pb-3 px-6">
-              <img className="rounded-5 h-30 w-30 rounded-full object-cover" src="/zentpfp.jpg"></img>
-              <h1 className="text-4xl font-semibold text-black">@{username}</h1>
-            </div>
-            <div className="flex flex-col ml-5 mb-10 mt-2">
-              <h2 className="text-2xl font-normal text-black underline mt-3 ml-5">Bio</h2>
-              <p className="text-gray-600 mt-1 ml-5">{bio || "No bio yet."}</p>
-            </div>
-          </div>
+  <div className="flex flex-row">
+    <AccountNavBar />
+
+    <div className="flex flex-col mr-[5%] min-w-0 flex-1 pb-50 items-end">
+      <div className="ml-5 mb-5 w-full max-w-5xl overflow-hidden border border-gray-200 bg-white">
+        <div className="flex flex-row items-center gap-5 bg-gray-200 px-10 py-8">
+          <img
+            className="h-30 w-30 rounded-full border-2 border-white object-cover shadow-sm"
+            src={profilePicture}
+            alt="Profile picture"
+          />
+          <h1 className="text-4xl font-semibold text-black">@{username}</h1>
         </div>
 
-        {error && <p className="text-red-600 mb-3">{error}</p>}
-
-        {/* Logout */}
-        <form onSubmit={handleLogout}>
-          <div className="flex flex-row">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-red-300 text-red-700 text-md rounded-sm py-1 px-2 mb-5 mr-4 cursor-pointer disabled:opacity-50"
-            >
-              {loading ? "Logging out..." : "Log Out"}
-            </button>
-          </div>
-        </form>
+        <div className="min-h-48 px-10 py-8">
+          <h2 className="text-2xl font-normal text-black underline">Bio</h2>
+          <p className="mt-2 text-gray-600">{bio || "No bio yet."}</p>
+        </div>
       </div>
+
+      {error && <p className="mb-3 text-red-600">{error}</p>}
+
+      <form onSubmit={handleLogout}>
+        <div className="flex flex-row">
+          <button
+            type="submit"
+            disabled={loading}
+            className="bg-red-300 text-red-800 text-lg rounded-md py-2 px-6 mb-5 cursor-pointer disabled:opacity-50 transition-transform duration-150 hover:scale-[1.05] motion-reduce:transition-none motion-reduce:hover:scale-100"
+          >
+            {loading ? "Logging out..." : "Log Out"}
+          </button>
+        </div>
+      </form>
     </div>
-  );
+  </div>
+);
 }
