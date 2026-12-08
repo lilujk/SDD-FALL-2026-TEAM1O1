@@ -7,19 +7,44 @@ import { getSession, getResource, patchResource } from "../../../../lib/api.js";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { useParams, useRouter } from "next/navigation";
 
+import { getResourceDisplayTags } from "@/app/lib/resourceTags";
+
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
+
+const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
+const priceAccess: Record<string, number> = {
+  Free: 0,
+  "Free with Registration": 1,
+  Freemium: 2,
+  Premium: 3,
+};
+
+const mediumOptions = [
+  "Video", "Book", "Web Tool", "Application", "Article", "Reference",
+  "Blog", "Course", "Podcast", "Game", "Image", "Forum",
+];
+const mediumMappings: Record<string, number> = {
+  Video: 0, Book: 1, "Web Tool": 2, Application: 3, Article: 4,
+  Reference: 5, Blog: 6, Course: 7, Podcast: 8, Game: 9, Image: 10, Forum: 11,
+};
+
+const warningOptions = ["Epilepsy", "Nudity", "Blood/Gore", "Volume"];
+const warningMappings: Record<string, number> = {
+  Epilepsy: 0, Nudity: 1, "Blood/Gore": 2, Volume: 3,
+};
 
 // Form for updating details regarding a specific resource
 export default function EditResource() {
   // Variables to save the current details for the resource
   const [description, setDescription] = useState("");
-  const [selectedPrice, setSelectedPrice] = useState("");
   const priceOptions = ["Free", "Freemium", "Premium"];
   const [title, setTitle] = useState("");
   const [link, setLink] = useState("");
-  const [mediumInput, setMediumInput] = useState("");
-  const [warningInput, setWarningInput] = useState("");
+  const [selectedPrice, setSelectedPrice] = useState("");
+  const [selectedMedium, setSelectedMedium] = useState("");
+  const [warningTags, setWarningTags] = useState<string[]>([]);
   const [topicalInput, setTopicalInput] = useState("");
+  const [topicalTags, setTopicalTags] = useState<string[]>([]);
   const [certified, setCertified] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -56,18 +81,16 @@ export default function EditResource() {
         setTitle(resource.title ?? "");
         setLink(resource.link ?? "");
         setDescription(resource.description ?? "");
-        setSelectedPrice(resource.price ?? "");
-        setMediumInput(
-          (resource.medium ?? []).map((tag: ResourceTagData) => tag.name).join(", ")
+        const displayTags = await getResourceDisplayTags(resource);
+        if (cancelled) return;
+
+        setSelectedPrice(displayTags.find((tag) => tag.type === "price")?.name ?? "");
+        setSelectedMedium(displayTags.find((tag) => tag.type === "medium")?.name ?? "");
+        setWarningTags(
+          displayTags.filter((tag) => tag.type === "warning").map((tag) => tag.name)
         );
-        setWarningInput(
-          (resource.warnings ?? []).map((tag: ResourceTagData) => tag.name).join(", ")
-        );
-        setTopicalInput(
-          (resource.tags ?? [])
-            .filter((tag: ResourceTagData) => tag.type === "topical")
-            .map((tag: ResourceTagData) => tag.name)
-            .join(", ")
+        setTopicalTags(
+          displayTags.filter((tag) => tag.type === "topical").map((tag) => tag.name)
         );
       } catch (err) {
         if (!cancelled) {
@@ -82,6 +105,25 @@ export default function EditResource() {
       cancelled = true;
     };
   }, [resourceId, router]);
+
+  function toggleWarningTag(warning: string) {
+  setWarningTags((current) =>
+    current.includes(warning)
+      ? current.filter((tag) => tag !== warning)
+      : [...current, warning]
+  );
+}
+
+function addTopicalTag() {
+  const tag = topicalInput.trim().toLowerCase().replace(/\b\w/g, (letter) =>
+    letter.toUpperCase()
+  );
+
+  if (!tag || topicalTags.includes(tag)) return;
+
+  setTopicalTags((current) => [...current, tag]);
+  setTopicalInput("");
+}
 
   // On submit, save the user's edits to the resource
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -98,23 +140,15 @@ export default function EditResource() {
         return;
       }
 
-      // Convert the tag string into a list of tags for the database
-      const toTags = (input: string, type: ResourceTagProps["type"]) =>
-        input
-          .split(",")
-          .map((name) => name.trim())
-          .filter(Boolean)
-          .map((name) => ({ name, type }));
-
       // Save the resource changes in the database
       await patchResource(resourceId, {
         title,
         link,
         description,
-        price: selectedPrice,
-        medium: toTags(mediumInput, "medium"),
-        warnings: toTags(warningInput, "warning"),
-        tags: toTags(topicalInput, "topical"),
+        free: priceAccess[selectedPrice],
+        medium: mediumMappings[selectedMedium],
+        warnings: warningTags.map((warning) => warningMappings[warning]),
+        tags: topicalTags,
       });
 
       // Display the updated resource page with the users changes
@@ -185,18 +219,84 @@ export default function EditResource() {
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
-            <p>Select Medium Tags</p>
-            <input name="Select Medium Tags" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
+            <p>Select Medium Tag</p>
+            <div className="flex flex-wrap gap-2">
+              {mediumOptions.map((medium) => (
+                <ResourceTag
+                  key={medium}
+                  name={medium}
+                  type="medium"
+                  selected={selectedMedium === medium}
+                  onClick={() => setSelectedMedium(medium)}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
             <p>Select Warning Tags</p>
-            <input name="Select Warning Tags" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
+            <div className="flex flex-wrap gap-2">
+              {warningOptions.map((warning) => (
+                <ResourceTag
+                  key={warning}
+                  name={warning}
+                  type="warning"
+                  selected={warningTags.includes(warning)}
+                  onClick={() => toggleWarningTag(warning)}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-col m-2 mb-5 px-2">
             <p>Select Topical Tags</p>
-            <input name="Select Topical Tags" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
+
+            <div className="flex gap-2">
+              <input
+                name="Select Topical Tags"
+                value={topicalInput}
+                onChange={(event) => setTopicalInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTopicalTag();
+                  }
+                }}
+                className="min-w-0 flex-1 rounded-md border border-black-300 px-1 py-0.5"
+                placeholder="Type to create a topical tag"
+              />
+              <button
+                type="button"
+                onClick={addTopicalTag}
+                className="cursor-pointer rounded-md border bg-black px-2 text-white"
+                aria-label="Add topical tag"
+              >
+                +
+              </button>
+            </div>
+
+            <div className="mt-2 flex flex-wrap gap-2">
+              {topicalTags.map((tag, index) => (
+                <span
+                  key={`${tag}-${index}`}
+                  className="flex items-center gap-2 rounded-md bg-gray-200 px-2 py-1"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTopicalTags((current) =>
+                        current.filter((_, tagIndex) => tagIndex !== index)
+                      )
+                    }
+                    className="cursor-pointer"
+                    aria-label={`Remove ${tag}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-row">
