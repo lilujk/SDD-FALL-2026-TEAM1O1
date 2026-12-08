@@ -58,6 +58,7 @@ export const getTag = (tagID) => api.get(`/tag/${tagID}`);
 export const getResourceSearch = (activeQuery) => api.post(`/resource/search`, activeQuery);
 export const getTagResources = (tagName) => api.get(`/resource/tag/${tagName}`);
 export const getAuthorResources = (author) => api.get(`/resource/author/${author}`);
+export const getSearchResources = () => api.get(`/resource/ids`);
 
 // RESOURCE LINK CHECK ROUTES
 export const getValidatedResource = (resourceID) => api.get(`/resource/${resourceID}/validate-link`);

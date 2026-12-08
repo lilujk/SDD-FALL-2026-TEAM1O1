@@ -1,11 +1,11 @@
 "use client";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import SearchPane from "@/components/SearchPane";
 import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import Link from 'next/link';
 
-import {getResourceSearch, getResource}  from "../lib/api.js";
+import {getResourceSearch, getResource, getSearchResources}  from "../lib/api.js";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import FormCheckboxInput from "@/components/FormCheckbox.js";
 import { PassThrough } from "stream";
@@ -61,6 +61,49 @@ export default function Explore({}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
+
+  // Load the default resource list when Explore first opens.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDefaultResources() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const { data: ids } = await getSearchResources();
+        const fetchedResources: Resource[] = await Promise.all(
+          (ids as Id[]).map(async (id) => {
+            const { data } = await getResource(id);
+
+            return {
+              ...data,
+              id: data.id ?? id,
+              displayTags: await getResourceDisplayTags(data),
+            };
+          })
+        );
+
+        if (!cancelled) setResources(fetchedResources);
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) {
+          setError("We couldn't load resources right now. Please refresh the page and try again.");
+        }
+      } finally {
+        if (!cancelled) {
+          setSearched(true);
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadDefaultResources();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
 
   // This function sets up how each type of search is carried out (which functions are used)
