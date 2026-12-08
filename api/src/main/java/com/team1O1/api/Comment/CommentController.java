@@ -41,7 +41,7 @@ public class CommentController {
             @JsonProperty("commentId") List<Comment> commentId) {
     }
     // ======================== Routes ===============================
-
+    //POST /resource/{resourceId}/comment
     @PostMapping(path = "{resourceId}/comment", consumes = "application/json")
     public ResponseEntity<CommentView> postComment(@PathVariable int resourceId, @RequestBody Comment comment) {
         comment.setResourceId(resourceId);
@@ -54,21 +54,36 @@ public class CommentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
-    @PostMapping(path = "{resourceId}/comment/{commentId}/like")
+    //POST /resource/{resourceId}/comment/{commentId}/like/{userId}
+    @PostMapping(path = "{resourceId}/comment/{commentId}/like/{userId}")
     public ResponseEntity<Long> likeComment(@PathVariable Long resourceId, @PathVariable Integer commentId,
-            @RequestBody Long uid) {
+            @PathVariable Long userId) {
         if (!commentRepository.existsById(commentId)) {
             return ResponseEntity.notFound().build();
         }
-        if (!commentLikeRepository.existsByCommentIdAndUserId(commentId, uid)) { // no double-likes
-            commentLikeRepository.save(new CommentLike(commentId, uid));
+        if (!commentLikeRepository.existsByCommentIdAndUserId(commentId, userId)) { // no double-likes
+            commentLikeRepository.save(new CommentLike(commentId, userId));
         } else {
-            commentLikeRepository.deleteByCommentIdAndUserId(commentId, uid);
+            commentLikeRepository.deleteByCommentIdAndUserId(commentId, userId);
         }
         return ResponseEntity.ok(commentLikeRepository.countByCommentId(commentId));
     }
 
-    // /** DELETE /comment/{commentID}. Requires login; 403 unless you wrote the
+    //GET /resource/{resourceId}/comment/{commentId}/like/{userId}
+    @GetMapping(path = "{resourceId}/comment/{commentId}/like/{userId}")
+    public ResponseEntity<Boolean> getCommentLike(@PathVariable Long resourceId, @PathVariable Integer commentId,
+            @PathVariable Long userId) {
+                return ResponseEntity.ok(commentLikeRepository.existsByCommentIdAndUserId(commentId, userId));
+            }
+
+    //GET /resource/{resourceId}/comment/{commentId}/like
+    @GetMapping(path = "{resourceId}/comment/{commentId}/like")
+        public ResponseEntity<Long> getCommentLikeCount(@PathVariable Long resourceId, @PathVariable Integer commentId) {
+            return ResponseEntity.ok(commentLikeRepository.countByCommentId(commentId));
+        }
+
+
+    // /** DELETE resource/{resourceId}/comment/{commentID}. Requires login; 403 unless you wrote the
     // comment. */
     @DeleteMapping("{resourceId}/comment/{commentId}")
     public ResponseEntity<String> delete(@PathVariable("commentId") Integer commentId) {
@@ -79,7 +94,7 @@ public class CommentController {
         commentRepository.deleteById(commentId);
         return ResponseEntity.status(HttpStatus.OK).body("Comment deleted");
     }
-
+    // GET /c
     @GetMapping(path = "/{resourceId}/comment")
     public ResponseEntity<CommentList> getComments(@PathVariable Long resourceId) {
         CommentList c = new CommentList(commentRepository.findByResourceId(resourceId));
