@@ -2,8 +2,13 @@
 
 import { useEffect, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
-import { postLogout, getSession, getUser } from "../../lib/api.js";
+import { postLogout, getSession, getUser, getUserFolders } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
+
+type UserFolder = {
+  title: string;
+  folderNumber: number;
+};
 
 export default function Account() {
   const router = useRouter();
@@ -11,6 +16,8 @@ export default function Account() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
+  
+  const [folders, setFolders] = useState<UserFolder[]>([]);
 
   // This function is used to check/verify that a user is signed in
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
@@ -42,8 +49,12 @@ export default function Account() {
       
       try {
         const { data } = await getUser(userId);
+        const { data: folderData } = await getUserFolders(userId);
+
         if (cancelled) return;
+
         console.log(data);
+        setFolders(folderData.folders ?? []);
       } catch (err) {
         if (cancelled) return;
         setError(err instanceof Error ? err.message : "Failed to load profile");
@@ -80,15 +91,25 @@ export default function Account() {
     <div className="flex flex-row">
       <AccountNavBar />
       <div className="ml-3">
-        <div className="ml-5 mb-5 border-1 border-black border-solid w-225 h-75">
+        <div className="ml-5 mb-5 border border-black w-225 h-auto">
             <a className="flex flex-row gap-5 items-center mb-5 border-1 border-black border-solid m-5 p-5" href="./resource-history">
-               <img src="/folder.png" className="h-8 w-8 object-contain"></img>
+               <img src="/history.png" className="h-8 w-8 object-contain"></img>
                <p className="text-black">Resource History</p>
             </a>
-            <a className="flex flex-row gap-5 items-center mb-5 border-1 border-black border-solid m-5 p-5" href="./resource-history">
-               <img src="/folder.png" className="h-8 w-8 object-contain"></img>
-               <p className="text-black">Uncategorized Saved Resources</p>
-            </a>
+            {folders.map((folder) => (
+              <a
+                key={`${folder.title}-${folder.folderNumber}`}
+                className="flex flex-row gap-5 items-center mb-5 border border-black border-solid m-5 p-5"
+                href={`/account/saved-resources/${folder.folderNumber}`}
+              >
+                <img src="/folder.png" alt="" className="h-8 w-8 object-contain" />
+                <p className="text-black">
+                  {folder.title === "Saved Resources"
+                    ? "Uncategorized Saved Resources"
+                    : folder.title}
+                </p>
+              </a>
+            ))}
         </div>
       </div>
     </div>

@@ -11,7 +11,7 @@ import WriteCommentModal from "@/components/WriteCommentModal";
 
 import { useParams, useRouter } from "next/navigation";
 
-import { getResource, getUser, getSession, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment,getComments, captureView } from "../../lib/api.js";
+import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment,getComments, captureView } from "../../lib/api.js";
 
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
@@ -19,6 +19,12 @@ type Review = {
   author: string;
   comment: string;
   likecount: number;
+};
+
+type SavedFolder = {
+  userId: number;
+  title: string;
+  folderNumber: number;
 };
 
 /* This page creates the structure for individual resource pages across the site
@@ -66,6 +72,142 @@ export default function IndividualResource() {
   // Used for comments display
   const [visibleComments, setVisibleComments] = useState<Review[]>([]);
   const [reviewCount, setReviewCount] = useState(0);
+
+  const [saveMenuOpen, setSaveMenuOpen] = useState(false);
+  const [saveUserId, setSaveUserId] = useState<string>();
+  const [folders, setFolders] = useState<SavedFolder[]>([]);
+  const [savedFolderNumbers, setSavedFolderNumbers] = useState<number[]>([]);
+  const [newFolderTitle, setNewFolderTitle] = useState("");
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [createFolderOpen, setCreateFolderOpen] = useState(false);
+  const [hasInitializedSaveMenu, setHasInitializedSaveMenu] = useState(false);
+
+  const defaultFolder = folders.find((folder) => folder.folderNumber === 0);
+
+  async function handleOpenSaveMenu() {
+    if (saveMenuOpen) {
+      setSaveMenuOpen(false);
+      return;
+    }
+
+    setSaveBusy(true);
+    setSaveError("");
+    setFolders([]);
+    setNewFolderTitle("");
+    setCreateFolderOpen(false);
+    
+
+    try {
+      const { session, userId } = await checkSession();
+      if (!session || !userId) {
+        router.push("/account-management/login");
+        return;
+      }
+
+      setSaveUserId(userId);
+      setSaveMenuOpen(true);
+      setCreateFolderOpen(false);
+      
+
+      const [{ data: statusData }, { data: folderData }] = await Promise.all([
+        getResourceFolderStatus(userId, resourceId),
+        getUserFolders(userId),
+      ]);
+
+      const userFolders: SavedFolder[] = folderData.folders;
+      const defaultFolder = userFolders.find((folder) => folder.folderNumber === 0);
+
+      if (!defaultFolder) {
+        throw new Error("Could not find your Saved Resources folder.");
+      }
+
+      const savedNumbers: number[] = (statusData.folders ?? []).map(
+        (folder: { folderNumber: number }) => folder.folderNumber
+      );
+
+      if (!hasInitializedSaveMenu && savedNumbers.length === 0) {
+        await addResourceToFolder(userId, defaultFolder.folderNumber, resourceId);
+        savedNumbers.push(defaultFolder.folderNumber);
+      }
+
+      setHasInitializedSaveMenu(true);
+
+      setSavedFolderNumbers([...new Set(savedNumbers)]);
+      setFolders(userFolders);
+      setIsSaved(savedNumbers.length > 0);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : "Could not save this resource."
+      );
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
+  async function handleFolderCheckboxChange(
+    folderNumber: number,
+    checked: boolean
+  ) {
+    if (!saveUserId || saveBusy) return;
+
+    setSaveBusy(true);
+    setSaveError("");
+
+    try {
+      await addResourceToFolder(saveUserId, folderNumber, resourceId);
+
+      const updatedNumbers = checked
+        ? [...new Set([...savedFolderNumbers, folderNumber])]
+        : savedFolderNumbers.filter((number) => number !== folderNumber);
+
+      setSavedFolderNumbers(updatedNumbers);
+      setIsSaved(updatedNumbers.length > 0);
+    } catch (err) {
+      setSaveError(
+        err instanceof Error ? err.message : "Could not update this folder."
+      );
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
+  async function handleCreateFolder() {
+    const title = newFolderTitle.trim();
+    if (!saveUserId || !title || saveBusy) return;
+
+    setSaveBusy(true);
+    setSaveError("");
+
+    try {
+      const previousFolderIds = new Set(folders.map((folder) => folder.folderNumber));
+
+      await postUserFolder(saveUserId, {
+        title,
+        userId: Number(saveUserId),
+        description: "",
+        number: 0,
+      });
+
+      // Clear the name once the POST succeeds so a refresh failure doesn't
+      // leave the same folder ready to submit again.
+      setNewFolderTitle("");
+
+      const { data } = await getUserFolders(saveUserId);
+      const updatedFolders: SavedFolder[] = data.folders;
+      setFolders(updatedFolders);
+
+      const createdFolder = updatedFolders.find(
+        (folder) => folder.title === title && !previousFolderIds.has(folder.folderNumber)
+      );
+
+      setCreateFolderOpen(false);
+    } catch {
+      setSaveError("Could not create the folder or refresh the folder list.");
+    } finally {
+      setSaveBusy(false);
+    }
+  }
 
   // This function is used to pull comments that belong to this particular resource and display them
   const loadComments = useCallback(async () => {
@@ -300,14 +442,168 @@ const handleLeaveReview = async () => {
 {/* Save resource (to folder) button */}
   <div className="mt-4 flex items-center gap-4 text-black">
     <h1 className="text-3xl mt-2">{title}</h1>
-    <button
-      type="button"
-      onClick={() => setIsSaved((current) => !current)}
-      aria-label={isSaved ? "Unsave resource" : "Save resource"}
-      className="shrink-0 cursor-pointer mt-2"
+    <div
+      className="relative mt-2 shrink-0"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !saveBusy) {
+          setSaveMenuOpen(false);
+          event.currentTarget.querySelector("button")?.focus();
+        }
+      }}
     >
-      <img src={isSaved ? "/bookmark-fill.png" : "/bookmark-empty.png"} alt="Save Resource" className="h-8 w-8 object-contain" />
-    </button>
+      <button
+        type="button"
+        onClick={handleOpenSaveMenu}
+        disabled={saveBusy}
+        aria-label={isSaved ? "Manage saved folders" : "Save resource"}
+        aria-expanded={saveMenuOpen}
+        className="cursor-pointer disabled:opacity-50"
+      >
+        <img
+          src={isSaved ? "/bookmark-fill.png" : "/bookmark-empty.png"}
+          alt=""
+          className="h-8 w-8 object-contain"
+        />
+      </button>
+
+      {saveMenuOpen && !createFolderOpen && (
+        <section
+          aria-label="Save to folders"
+          className="absolute right-0 top-full z-20 mt-2 w-[min(18rem,85vw)]
+                    rounded-md border border-neutral-800 bg-white p-4
+                    sm:left-0 sm:right-auto"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-bold">Save to folders</h2>
+            <button
+              type="button"
+              disabled={saveBusy}
+              onClick={() => setSaveMenuOpen(false)}
+              className="text-sm underline"
+            >
+              Close
+            </button>
+          </div>
+
+          {saveBusy && <p role="status" className="mt-2 text-sm">Working…</p>}
+          {saveError && (
+            <p role="alert" className="mt-2 text-sm text-red-600">{saveError}</p>
+          )}
+
+          {defaultFolder && (
+            <>
+              <fieldset disabled={saveBusy} className="mt-3 grid max-h-48 gap-2 overflow-y-auto">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={savedFolderNumbers.includes(0)}
+                    disabled={saveBusy}
+                    onChange={(event) =>
+                      void handleFolderCheckboxChange(0, event.currentTarget.checked)
+                    }
+                  />
+                  Uncategorized Saved Resources
+                </label>
+
+                {folders
+                  .filter((folder) => folder.folderNumber !== 0)
+                  .map((folder, index) => {
+                    return (
+                      <label
+                        key={`${folder.title}-${index}`}
+                        className="flex items-center gap-2 break-all"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={savedFolderNumbers.includes(folder.folderNumber)}
+                          disabled={saveBusy}
+                          onChange={(event) => {
+                            void handleFolderCheckboxChange(
+                              folder.folderNumber,
+                              event.currentTarget.checked
+                            );
+                          }}
+                        />
+                        {folder.title}
+                      </label>
+                    );
+                  })}
+              </fieldset>
+
+              <button
+                type="button"
+                disabled={saveBusy}
+                onClick={() => {
+                  setSaveError("");
+                  setNewFolderTitle("");
+                  setCreateFolderOpen(true);
+                }}
+                className="mt-4 w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-left text-white cursor-pointer hover:bg-neutral-800 disabled:opacity-50"              >
+                + Create new folder
+              </button>
+            </>
+          )}
+        </section>
+      )}
+      {saveMenuOpen && createFolderOpen && (
+        <section
+          aria-labelledby="create-folder-heading"
+          className="absolute right-0 top-full z-20 mt-2 w-[min(18rem,85vw)]
+                    rounded-md border border-neutral-800 bg-white p-4
+                    sm:left-0 sm:right-auto"
+        >
+          <button
+            type="button"
+            disabled={saveBusy}
+            onClick={() => {
+              setSaveError("");
+              setCreateFolderOpen(false);
+            }}
+            className="mb-3 text-sm underline"
+          >
+            ← Back to folders
+          </button>
+
+          <h2 id="create-folder-heading" className="font-bold">
+            Create new folder
+          </h2>
+
+          <form
+            className="mt-3 grid gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleCreateFolder();
+            }}
+          >
+            <label htmlFor="new-folder-title" className="text-sm">
+              Folder name
+            </label>
+            <input
+              id="new-folder-title"
+              autoFocus
+              value={newFolderTitle}
+              onChange={(event) => setNewFolderTitle(event.target.value)}
+              disabled={saveBusy}
+              className="w-full rounded border px-2 py-1"
+            />
+
+            {saveError && (
+              <p role="alert" className="text-sm text-red-600">
+                {saveError}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={saveBusy || !newFolderTitle.trim()}
+              className="mt-1 rounded bg-black px-3 py-2 text-white disabled:opacity-50 cursor-pointer"
+            >
+              {saveBusy ? "Creating…" : "Create folder"}
+            </button>
+          </form>
+        </section>
+      )}
+    </div>
   </div>
 
   {/* Tags display */}

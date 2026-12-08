@@ -17,6 +17,14 @@ export const getSession = () => api.get("/session");
 export const getUser = (userID) => api.get(`/user/${userID}`);
 export const updateUserProfile = (userID, changes) => api.patch(`/user/${userID}`, changes);
 
+// USER SAVED RESOURCES ROUTES
+export const getUserFolders = (userID) => api.get(`/user/${userID}/folder`);
+export const addResourceToFolder = (userID, folderID, resourceID) => api.post(`/resource/${resourceID}/save/${userID}/${folderID}`);
+export const getResourceFolderStatus = (userID, resourceID) => api.get(`/resource/${resourceID}/save/${userID}`);
+export const getUserFolderContents = (userID, folderNumber) => api.get(`/user/${userID}/folder/${folderNumber}`);
+export const postUserFolder = (userID, folder) => api.post(`/user/${userID}/folder`, folder);
+
+
 // USER SHARED RESOURCES ROUTES
 export const getUserResources = (userID) => api.get(`/resource/user/${userID}`);
 

@@ -85,6 +85,19 @@ export default function AddResource() {
       return;
     }
 
+    const resourceData = {
+      title,
+      userId: session.userId,
+      description,
+      link,
+      approved: true,
+      access: 0,
+    };
+
+    console.log("Submitting resource JSON:", JSON.stringify(resourceData, null, 2));
+
+    await postResource(session.userId, resourceData);
+
     // Send the user's new resource details to the database
     await postResource(session.userId, {
       title,
