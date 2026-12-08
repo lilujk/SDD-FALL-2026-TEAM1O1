@@ -9,6 +9,8 @@ import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import Link from 'next/link';
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type Resource = {
   id: number | string;
   title: string;
@@ -68,7 +70,7 @@ export default function YourResources() {
          setValidating(false);
          dialogRef.current?.close();
       } catch (err) {
-         setDialogError(err instanceof Error ? err.message : "Validation failed");
+         setDialogError("We couldn't validate this resource link. Please try again.");
          setValidating(false);
       }
    };
@@ -98,7 +100,7 @@ export default function YourResources() {
          }
 
          if (!userId) {
-         setError("Could not determine your user ID");
+         setError("Please sign in.");
          return;
          }
 
@@ -131,7 +133,7 @@ export default function YourResources() {
          }
       } catch (err) {
          if (!cancelled) {
-         setError(err instanceof Error ? err.message : "Failed to load resources");
+            setError("We couldn't load your shared resources. Please refresh the page and try again.");
          }
       } finally {
          if (!cancelled) setCheckingSession(false);
@@ -151,6 +153,13 @@ export default function YourResources() {
       <AccountNavBar />
       <div className="ml-3">
          <h1 className="text-black text-3xl ml-5 mb-2">Your Shared Resources</h1>
+
+         {error && (
+         <div className="ml-5 mb-3">
+            <ErrorBanner message={error} />
+         </div>
+         )}
+         
         <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
             {resources.map((resource) => {
             const tags = resource.displayTags ?? [];
@@ -226,7 +235,9 @@ export default function YourResources() {
             </p>
 
             {dialogError && (
-               <p className="mb-3 text-sm text-red-600">{dialogError}</p>
+               <div className="mx-4 my-4">
+                  <ErrorBanner message={dialogError} />
+               </div>
             )}
 
             <button

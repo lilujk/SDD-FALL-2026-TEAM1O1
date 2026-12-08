@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
 import { postLogout, getSession, getUser } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
+import ErrorBanner from "@/components/ErrorBanner";
 
 // This is the central home page for the user profile features
 export default function Account() {
@@ -41,7 +42,7 @@ export default function Account() {
       }
 
       if (!userId) {
-        setError("Could not determine your user ID");
+        setError("Please sign in");
         setCheckingSession(false);
         return;
       }
@@ -57,9 +58,9 @@ export default function Account() {
         setBio(data.bio);
         const pictureNumber = (Number(userId) % 6) || 6;
         setProfilePicture(`/artsy${pictureNumber}.png`);
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load profile");
+        setError("We couldn't load your profile. Please refresh the page and try again.");
       } finally {
         if (!cancelled) setCheckingSession(false);
       }
@@ -81,8 +82,8 @@ export default function Account() {
     try {
       await postLogout();
       router.replace("/home");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed");
+    } catch {
+      setError("We couldn't log you out. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -112,7 +113,11 @@ export default function Account() {
         </div>
       </div>
 
-      {error && <p className="mb-3 text-red-600">{error}</p>}
+      {error && (
+        <div className="mx-4 my-4">
+          <ErrorBanner message={error} />
+        </div>
+      )}
 
       <form onSubmit={handleLogout}>
         <div className="flex flex-row">

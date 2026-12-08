@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
 import { postLogin, getSession } from "../../lib/api.js";
+import ErrorBanner from "@/components/ErrorBanner";
 
 // Standard account login - requires a valid username and password pair
 export default function Login() {
@@ -56,8 +57,8 @@ export default function Login() {
     try {
       await postLogin(username, password);
       router.replace("/account/profile");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+    } catch {
+      setError("We couldn't log you in! Please try again.");
     } finally {
       setLoading(false);
     }
@@ -79,6 +80,13 @@ export default function Login() {
   
           <div>
             <div className="flex flex-col m-2 mb-5 px-2 mt-3">
+
+              {error && (
+                <div className="mx-4 mb-3">
+                  <ErrorBanner message={error} />
+                </div>
+              )}
+
               <label htmlFor="username">Username</label>
               <input
                 id="username"
@@ -105,8 +113,6 @@ export default function Login() {
                 className="border-1 border-black-300 rounded-md px-1 py-0.5"
               />
             </div>
-
-            {error && <p className="text-sm text-red-600 mx-4 mb-2">{error}</p>}
 
             <div className="flex flex-row items-center justify-between">
               <div className="flex flex-col m-2 mb-5 px-2">

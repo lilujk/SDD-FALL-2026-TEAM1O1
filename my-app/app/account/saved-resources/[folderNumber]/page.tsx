@@ -8,6 +8,8 @@ import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type Resource = {
   id: number | string;
   title: string;
@@ -54,7 +56,7 @@ export default function FolderContents() {
 
          const userId = sessionData.userId;
          if (!userId) {
-         setError("Could not determine your user ID");
+         setError("Please sign in.");
          return;
          }
 
@@ -62,7 +64,7 @@ export default function FolderContents() {
 
          const folderNumberValue = Number(folderNumber);
          if (!Number.isInteger(folderNumberValue) || folderNumberValue < 0) {
-         setError("Invalid folder number");
+            setError("We couldn't find that folder. Please try again with a different folder.");
          return;
          }
 
@@ -102,11 +104,9 @@ export default function FolderContents() {
             )
          );
          }
-      } catch (err) {
+      } catch {
          if (!cancelled) {
-         setError(
-            err instanceof Error ? err.message : "Failed to load folder contents"
-         );
+            setError("We couldn't load this folder's resources. Please refresh the page and try again.");
          }
       } finally {
          if (!cancelled) setCheckingSession(false);
@@ -134,12 +134,8 @@ export default function FolderContents() {
          );
 
          setRefreshFolder((current) => current + 1);
-      } catch (err) {
-         setError(
-            err instanceof Error
-            ? err.message
-            : "Could not remove resource from this folder."
-         );
+      } catch {
+         setError("We couldn't remove this resource from the folder. Please try again.");
       } finally {
          setRemovingResourceId(null);
       }
@@ -159,7 +155,11 @@ export default function FolderContents() {
                : folderTitle} </h1>
          </div>
          <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
-          {error && <p className="text-red-600">{error}</p>}
+          {error && (
+            <div className="mx-4 mb-3">
+               <ErrorBanner message={error} />
+            </div>
+         )}
 
           {/* If the user hasn't yet viewed any resources, display this message */}
           {!error && resources.length === 0 && (

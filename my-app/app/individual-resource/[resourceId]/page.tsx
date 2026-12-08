@@ -15,6 +15,8 @@ import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, getTag, getUserCommentLikeStatus } from "../../lib/api.js";
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type ResourceTagData = Pick<
   ResourceTagProps,
   "name" | "type" | "id" | "isReal"
@@ -166,10 +168,8 @@ export default function IndividualResource() {
       setSavedFolderNumbers([...new Set(savedNumbers)]);
       setFolders(userFolders);
       setIsSaved(savedNumbers.length > 0);
-    } catch (err) {
-      setSaveError(
-        err instanceof Error ? err.message : "Could not save this resource."
-      );
+    } catch {
+      setSaveError("We couldn't load your folders. Please try again.");
     } finally {
       setSaveBusy(false);
     }
@@ -193,10 +193,8 @@ export default function IndividualResource() {
 
       setSavedFolderNumbers(updatedNumbers);
       setIsSaved(updatedNumbers.length > 0);
-    } catch (err) {
-      setSaveError(
-        err instanceof Error ? err.message : "Could not update this folder."
-      );
+    }  catch {
+      setSaveError("We couldn't update this folder. Please try again.");
     } finally {
       setSaveBusy(false);
     }
@@ -233,7 +231,7 @@ export default function IndividualResource() {
 
       setCreateFolderOpen(false);
     } catch {
-      setSaveError("Could not create the folder or refresh the folder list.");
+      setSaveError("Could not create the folder or refresh the folder list. Please try again.");
     } finally {
       setSaveBusy(false);
     }
@@ -298,8 +296,8 @@ export default function IndividualResource() {
       // Refresh the comments, and close the "Leave a comment" model
       await loadComments();
       setReviewModalOpen(false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not post review.");
+    } catch {
+      setError("We couldn't post your comment. Please try again.");
     }
   }
 
@@ -315,8 +313,8 @@ export default function IndividualResource() {
 
   // Loads comments upon page render
   useEffect(() => {
-    loadComments().catch((err) => {
-      setError(err instanceof Error ? err.message : "Could not load reviews.");
+    loadComments().catch(() => {
+      setError("We couldn't load comments for this resource. Please try again.");
     });
   }, [loadComments]);
 
@@ -384,9 +382,9 @@ export default function IndividualResource() {
         } catch (err) {
           console.error("Could not load like count:", err);
         }
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load resource");
+        setError("We couldn't load this resource. Please refresh the page and try again.");
       } finally {
         if (!cancelled) setCheckingSession(false);
       }
@@ -421,8 +419,8 @@ export default function IndividualResource() {
       // Update the display for the new like status
       setIsLiked((current) => !current);
       setLikes(newLikeCount);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update like.");
+    } catch {
+      setError("We couldn't update your like. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -445,8 +443,8 @@ const handleDelete = async () => {
     // Perform the delete and then redirect the user to the search page afterward
     await deleteResource(resourceId);
     router.replace("/explore");
-  } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not delete resource.");
+  } catch {
+    setError("We couldn't delete this resource. Please try again.");
   } finally {
     setLoading(false);
   }
@@ -469,7 +467,11 @@ const handleLeaveReview = async () => {
   
   <div className="flex flex-row justify-between">
     <Link href="/explore" className="text-black py-2 px-5 border-1 border-solid rounded-sm">← Back to search</Link>
-    {error && <p className="text-red-600">{error}</p>}
+    {error && (
+      <div className="mx-4 my-4">
+        <ErrorBanner message={error} />
+      </div>
+    )}
     {/* Delete resource button */}
     {canDelete && (
       <button
@@ -528,7 +530,7 @@ const handleLeaveReview = async () => {
               type="button"
               disabled={saveBusy}
               onClick={() => setSaveMenuOpen(false)}
-              className="text-sm underline"
+              className="text-sm underline cursor-pointer"
             >
               Close
             </button>
@@ -536,7 +538,9 @@ const handleLeaveReview = async () => {
 
           {saveBusy && <p role="status" className="mt-2 text-sm">Working…</p>}
           {saveError && (
-            <p role="alert" className="mt-2 text-sm text-red-600">{saveError}</p>
+            <div className="mt-2">
+              <ErrorBanner message={saveError} />
+            </div>
           )}
 
           {defaultFolder && (
@@ -637,9 +641,9 @@ const handleLeaveReview = async () => {
             />
 
             {saveError && (
-              <p role="alert" className="text-sm text-red-600">
-                {saveError}
-              </p>
+              <div className="mt-2">
+                <ErrorBanner message={saveError} />
+              </div>
             )}
 
             <button

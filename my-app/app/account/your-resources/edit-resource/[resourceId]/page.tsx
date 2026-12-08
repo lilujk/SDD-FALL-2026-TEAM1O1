@@ -9,6 +9,8 @@ import { useParams, useRouter } from "next/navigation";
 
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
 
 const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
@@ -92,9 +94,9 @@ export default function EditResource() {
         setTopicalTags(
           displayTags.filter((tag) => tag.type === "topical").map((tag) => tag.name)
         );
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not load resource.");
+          setError("We couldn't load this resource for editing. Please try again.");
         }
       } finally {
         if (!cancelled) setCheckingSession(false);
@@ -153,8 +155,8 @@ function addTopicalTag() {
 
       // Display the updated resource page with the users changes
       router.push(`/individual-resource/${resourceId}`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not save changes.");
+    } catch {
+      setError("We couldn't save your changes. Please check your details and try again.");
     } finally {
       setLoading(false);
     }
@@ -169,6 +171,12 @@ function addTopicalTag() {
         </h1>
 
         <form onSubmit={handleSubmit}>
+          {error && (
+          <div className="ml-5 mb-3">
+              <ErrorBanner message={error} />
+          </div>
+          )}
+
           <div className="flex flex-col m-2 mb-5 px-2 mt-3">
             <p>Resource Title</p>
             <input

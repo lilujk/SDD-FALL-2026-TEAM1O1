@@ -6,6 +6,7 @@ import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 
 import { useRouter } from "next/navigation";
 import { getSession, postResource } from "../lib/api.js";
+import ErrorBanner from "@/components/ErrorBanner";
 
 // This page essentially serves as a form for users to share new resources to the site
 export default function AddResource() {
@@ -116,7 +117,7 @@ export default function AddResource() {
       }
   
       if (!userId) {
-        setError("Could not determine your user ID");
+        setError("Please sign in.");
       }
   
       setCheckingSession(false);
@@ -170,8 +171,8 @@ export default function AddResource() {
 
     // After creating the new resource, redirect the user to the search page
     router.push("/explore");
-  } catch (err) {
-    setError(err instanceof Error ? err.message : "Could not submit resource.");
+  } catch {
+    setError("We couldn't submit your resource. Please ensure all fields are filled and try again.");
   } finally {
     setLoading(false);
   }
@@ -186,6 +187,7 @@ export default function AddResource() {
         </h1>
 
         <form onSubmit={handleSubmit}>
+
           <div className="flex flex-col m-2 mb-5 px-2 mt-3">
             <p>Resource Title</p>
             <input 
@@ -322,6 +324,12 @@ export default function AddResource() {
             <input name="I certify statement" type="checkbox" onChange={(event) => setCertified(event.target.checked)}></input>
             <p className="text-sm">I assert that, to my knowledge, the content I am sharing is not AI-generated or stolen. </p>
           </div>
+
+          {error && (
+            <div className="mx-4 my-4">
+              <ErrorBanner message={error} />
+            </div>
+          )}
 
           <div className="flex flex-row">
             <button className="bg-black text-white text-sm rounded-sm py-1 px-2 ml-3 mb-5 cursor-pointer">Submit</button>

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
 import AccountNavBar from "@/components/AccountNavBar";
 import { getSession, getUser, updateUserProfile } from "../../lib/api.js";
+import ErrorBanner from "@/components/ErrorBanner";
 
 // Form that allows users to edit their profile details
 export default function EditProfile() {
@@ -32,7 +33,7 @@ export default function EditProfile() {
             }
 
             if (!session.userId) {
-            setError("Could not determine your user ID");
+            setError("Please sign in.");
             return;
             }
 
@@ -44,9 +45,9 @@ export default function EditProfile() {
             setEmail(user.email ?? "");
             setBio(user.bio ?? "");
             setUserId(session.userId);
-         } catch (err) {
+         } catch {
             if (!cancelled) {
-            setError(err instanceof Error ? err.message : "Failed to load profile");
+               setError("We couldn't load your profile. Please refresh the page and try again.");
             }
          } finally {
             if (!cancelled) setCheckingProfile(false);
@@ -65,7 +66,7 @@ export default function EditProfile() {
       event.preventDefault();
 
       if (!userId) {
-         setError("Could not determine your user ID");
+         setError("Please sign in.");
          return;
       }
 
@@ -83,8 +84,8 @@ export default function EditProfile() {
          // After saving their changes, redirect the user to their new profile
          router.replace("/account/profile");
 
-      } catch (err) {
-         setError(err instanceof Error ? err.message : "Failed to update profile");
+      } catch {
+         setError("We couldn't update your profile. Please try again.");
       } finally {
          setLoading(false);
       }
@@ -100,7 +101,11 @@ export default function EditProfile() {
             Edit Profile
           </h1>
 
-          {error && <p className="px-3 text-red-600">{error}</p>}
+          {error && (
+            <div className="mx-4 my-4">
+            <ErrorBanner message={error} />
+            </div>
+         )}
   
           <div>
             <div className="flex flex-col m-2 mb-5 px-2 mt-3">

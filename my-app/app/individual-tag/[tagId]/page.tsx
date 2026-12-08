@@ -7,6 +7,7 @@ import { getResource, getResourceSearch, getTag } from "../../lib/api.js";
 import { ResourceTagProps } from "@/components/ResourceTag";
 import ResourceListing from "@/components/ResourceListing";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
+import ErrorBanner from "@/components/ErrorBanner";
 
 type Resource = {
   id: number | string;
@@ -65,9 +66,9 @@ export default function IndividualTag() {
                 );
 
                 if (!cancelled) setResources(fetchedResources);
-            } catch (err) {
+            } catch {
                 if (!cancelled) {
-                    setError(err instanceof Error ? err.message : "Something went wrong");
+                    setError("We couldn't load this topic's resources. Please try again.");
                 }
             } finally {
                 if (!cancelled) setLoading(false);
@@ -86,7 +87,11 @@ export default function IndividualTag() {
             </div>
 
             <div className="mb-10 flex w-full min-w-0 flex-col gap-2 pb-32">
-                {error && <p className="text-center text-red-600">{error}</p>}
+                {error && (
+                    <div className="mx-4 my-4">
+                        <ErrorBanner message={error} />
+                    </div>
+                )}
 
                 {!loading && !error && resources.length === 0 && (
                     <p className="text-center text-black">No resources found.</p>

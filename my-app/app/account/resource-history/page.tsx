@@ -12,6 +12,8 @@ import ResourceListing from "@/components/ResourceListing";
 import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type HistoryItem = {
   resourceId: number | string;
   viewed: string;
@@ -72,7 +74,7 @@ export default function ResourceHistory() {
 
         const userId = sessionData.userId;
         if (!userId) {
-          setError("Could not determine your user ID");
+          setError("Please sign in.");
           return;
         }
 
@@ -108,11 +110,9 @@ export default function ResourceHistory() {
         ).filter((resource): resource is Resource => resource !== null);
 
         if (!cancelled) setResources(historyResources);
-      } catch (err) {
+      } catch {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Failed to load resource history"
-          );
+          setError("We couldn't load your viewing history. Please refresh the page and try again.");
         }
       } finally {
         if (!cancelled) setCheckingSession(false);
@@ -134,7 +134,11 @@ export default function ResourceHistory() {
         <h1 className="text-black text-3xl ml-5 mb-2">Resource History</h1>
 
         <div className="ml-5 mb-5 border border-black w-225 min-h-[18.75rem] p-2 flex flex-col gap-2">
-          {error && <p className="text-red-600">{error}</p>}
+          {error && (
+          <div className="ml-5 mb-3">
+            <ErrorBanner message={error} />
+          </div>
+          )}
 
           {/* If the user hasn't yet viewed any resources, display this message */}
           {!error && resources.length === 0 && (

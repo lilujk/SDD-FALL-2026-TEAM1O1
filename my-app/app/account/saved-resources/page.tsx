@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { postLogout, getSession, getUser, getUserFolders } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 
+import ErrorBanner from "@/components/ErrorBanner";
+
 type UserFolder = {
   title: string;
   folderNumber: number;
@@ -42,7 +44,7 @@ export default function Account() {
       }
 
       if (!userId) {
-        setError("Could not determine your user ID");
+        setError("Please sign in.");
         setCheckingSession(false);
         return;
       }
@@ -55,9 +57,9 @@ export default function Account() {
 
         console.log(data);
         setFolders(folderData.folders ?? []);
-      } catch (err) {
+      } catch {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load profile");
+        setError("We couldn't load your account folders. Please refresh the page and try again.");
       } finally {
         if (!cancelled) setCheckingSession(false);
       }
@@ -77,8 +79,8 @@ export default function Account() {
     try {
       await postLogout();
       router.replace("/home");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Logout failed");
+    } catch {
+      setError("We couldn't log you out. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -96,6 +98,12 @@ export default function Account() {
                <img src="/history.png" className="h-8 w-8 object-contain"></img>
                <p className="text-black">Resource History</p>
             </a>
+            {error && (
+            <div className="ml-5 mb-3">
+              <ErrorBanner message={error} />
+            </div>
+            )}
+
             {folders.map((folder) => (
               <a
                 key={`${folder.title}-${folder.folderNumber}`}

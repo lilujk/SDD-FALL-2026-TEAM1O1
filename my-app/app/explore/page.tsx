@@ -9,6 +9,7 @@ import {getResourceSearch, getResource}  from "../lib/api.js";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import FormCheckboxInput from "@/components/FormCheckbox.js";
 import { PassThrough } from "stream";
+import ErrorBanner from "@/components/ErrorBanner";
 
 type Resource = {
   id: number | string;
@@ -122,7 +123,7 @@ export default function Explore({}) {
       setResources(fetchedResources);
     } catch (err) {
       console.error(err);
-      setError("Something went wrong while searching.");
+      setError("Something went wrong while searching. Please try again.");
       setResourceIds([]);
     } finally {
       setSearched(true);
@@ -215,7 +216,11 @@ export default function Explore({}) {
         </div>
 
         <div className="mb-10 flex min-w-0 flex-1 flex-col gap-2">
-          {error && <p className="text-red-600">{error}</p>}
+          {error && (
+            <div className="mx-4 my-4">
+              <ErrorBanner message={error} />
+            </div>
+          )}
 
           {searched && !loading && !error && resources.length === 0 && (
             <p className="text-black">No resources found.</p>
