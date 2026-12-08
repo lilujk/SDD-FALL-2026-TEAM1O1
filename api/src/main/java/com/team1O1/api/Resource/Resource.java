@@ -57,7 +57,7 @@ public class Resource {
     @Column(name = "medium_tag", columnDefinition = "TINYINT UNSIGNED CHECK (medium_tag BETWEEN 0 AND 11)")
     private Integer medium = 0;
 
-    @Column(name = "warning_tag", nullable = false, columnDefinition = "TINYINT UNSIGNED CHECK (warning_tag BETWEEN 0 AND 3)")
+    @Column(name = "warning_tag", columnDefinition = "TINYINT UNSIGNED CHECK (warning_tag BETWEEN 0 AND 3)")
     private Integer warning = 0;
 
     @Column(name = "`create`", nullable = false) // `create` is a reserved word, so it's quoted

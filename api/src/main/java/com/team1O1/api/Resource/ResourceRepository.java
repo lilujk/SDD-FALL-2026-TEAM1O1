@@ -24,8 +24,8 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
     @Query(value = "SELECT DISTINCT x.resource_id FROM taggings x JOIN tags t ON t.id = x.tag_id WHERE t.name IN (:names)", nativeQuery = true)
     List<Number> findIdsWithTags(@Param("names") Collection<String> names);
 
-    @Transactional
-    void deleteByResourceId(Long resourceId);
+    // @Transactional
+    // void deleteById(Long resourceId);
     // List<Resource> findByUserIdAndTitle(long userId, String Title);
 
     // List<Resource> findByTags();
