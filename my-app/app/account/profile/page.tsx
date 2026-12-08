@@ -96,7 +96,7 @@ export default function Account() {
   <div className="flex flex-row">
     <AccountNavBar />
 
-    <div className="flex flex-col mr-[5%] min-w-0 flex-1 pb-50 items-end">
+    <div className="flex flex-col mr-[7%] min-w-0 flex-1 pb-50 items-end">
       <div className="ml-5 mb-5 w-full max-w-5xl overflow-hidden border border-gray-200 bg-white">
         <div className="flex flex-row items-center gap-5 bg-gray-200 px-10 py-8">
           <img
