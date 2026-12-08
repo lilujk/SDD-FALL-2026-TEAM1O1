@@ -12,7 +12,9 @@ import com.team1O1.api.History.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -29,6 +31,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team1O1.api.ResourceLikes.ResourceLike;
 import com.team1O1.api.ResourceLikes.ResourceLikeRepository;
@@ -38,6 +41,9 @@ import com.team1O1.api.Taggings.Tagging;
 import com.team1O1.api.Taggings.TaggingsRepository;
 import com.team1O1.api.User.User;
 import com.team1O1.api.User.UserRepository;
+
+import jakarta.transaction.Transactional;
+
 import com.team1O1.api.User.UserController.UserView;
 
 /*
@@ -86,6 +92,7 @@ public class ResourceController {
     private SavedResourcedRepository savedRepository;
     @Autowired
     private FolderRepository folderRepository;
+
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
     public record ResourcePatch(String title, String description, String link, Integer free) {
@@ -116,6 +123,16 @@ public class ResourceController {
     }
 
     public record ValidateLinkBody(Boolean validateLink) {
+    }
+
+    public record ResourcePost(
+            String title,
+            Long userId,
+            String description,
+            String link,
+            Boolean approved,
+            Integer access,
+            List<String> tags) {
     }
 
     // ========================= Routes ========================================
@@ -188,7 +205,7 @@ public class ResourceController {
 
     // helper function to save views
     /**
-     * captureView 
+     * captureView
      * <p>
      * takes in specific user id and resource id, adds this view to resource
      * history, void return
@@ -200,7 +217,7 @@ public class ResourceController {
      * 
      */
     @PostMapping(path = "/{resourceId}/viewed/{userId}")
-    public void captureView(@PathVariable Long userId,@PathVariable Long resourceId) {
+    public void captureView(@PathVariable Long userId, @PathVariable Long resourceId) {
         History h = historyRepository.findByUserIdAndResourceId(userId, resourceId)
                 .orElseGet(() -> new History(userId, resourceId));
         h.setViewed(LocalDateTime.now());
@@ -241,6 +258,26 @@ public class ResourceController {
         return ResponseEntity.status(HttpStatus.CREATED).body(rv);
     }
 
+    private void applyTags(Long resourceId, List<String> names) {
+        if (names == null)
+            return;
+
+        Map<String, String> unique = new LinkedHashMap<>();
+        for (String n : names) {
+            if (n == null)
+                continue;
+            String s = n.trim();
+            if (!s.isEmpty())
+                unique.putIfAbsent(s.toLowerCase(), s);
+        }
+
+        for (String s : unique.values()) {
+            Tag t = tagRepository.findByName(s).stream().findFirst()
+                    .orElseGet(() -> tagRepository.save(new Tag(s, 0)));
+            taggingsRepository.save(new Tagging(t.getId(), resourceId));
+        }
+    }
+
     /**
      * postResource
      * <p>
@@ -252,11 +289,32 @@ public class ResourceController {
      * @return status 200 - ok
      * 
      */
+    // import org.springframework.transaction.annotation.Transactional;
+    @Transactional
     @PostMapping(path = "", consumes = "application/json")
-    public ResponseEntity<Long> postResource(@RequestBody Resource resource) {
-        resourceRepository.save(resource);
-        return ResponseEntity.status(HttpStatus.CREATED).body(resource.getId());
+    public ResponseEntity<Long> postResource(@RequestBody ResourcePost req) {
+        if (req == null || req.title() == null || req.title().isBlank()
+                || req.userId() == null || req.link() == null || req.link().isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        String link = req.link().trim();
+
+        Resource saved = resourceRepository.save(new Resource(
+                req.title(), req.userId(),
+                req.description() == null ? "" : req.description(),
+                link,
+                Boolean.TRUE.equals(req.approved()),
+                req.access() == null ? 0 : req.access()));
+
+        applyTags(saved.getId(), req.tags());
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved.getId());
     }
+    // @PostMapping(path = "", consumes = "application/json")
+    // public ResponseEntity<Long> postResource(@RequestBody Resource resource) {
+    // resourceRepository.save(resource);
+    // return ResponseEntity.status(HttpStatus.CREATED).body(resource.getId());
+    // }
 
     // PATCH /resource/{id} -> 200 with the updated resource, 404 if it doesn't
     // exist
@@ -375,10 +433,10 @@ public class ResourceController {
      * <p>
      * takes in specific tag name, finds the set of resources
      * with that tag, and returns list of resource
-     
-
+     * 
+     * 
      * @return list of resource id's
-     *  
+     * 
      */
     @GetMapping("/tags/{tagName}")
     public List<Long> findResourceByTag(@PathVariable("tagName") String tagName) {
@@ -389,56 +447,54 @@ public class ResourceController {
 
     /**
      * searchResources
-     * <p> 
+     * <p>
      * takes in specif ic JSON Search body, finds the set of resources
      * with the specified title, author, or tags given by that body, and returns
      * list of resource
      * id's corresponding to the search query
-     *  
-     * @param search the JSON  S ear ch body
+     * 
+     * @param search the JSON S ear ch body
      * @return list of resource id's
      * 
      */
     @PostMapping("/search")
-    public List<Long> searchResources(@RequestBody Search search){
-        List<Long> fin= new ArrayList<Long>();
+    public List<Long> searchResources(@RequestBody Search search) {
+        List<Long> fin = new ArrayList<Long>();
         // List<Long> title = new ArrayList<Long>();
         List<Long> author = new ArrayList<Long>();
         List<Long> tags = new ArrayList<Long>();
-        //search by title
-        if (search.getTitle()!=""){
+        // search by title
+        if (search.getTitle() != "") {
             fin = resourceRepository.findByTitle(search.getTitle()).stream().map(Resource::getId).toList();
         }
-        //search by author
-        if (search.getAuthor()!=""){
+        // search by author
+        if (search.getAuthor() != "") {
             author = findResourceByAuthor(search.getAuthor());
-            if (search.getTitle()!=""){
+            if (search.getTitle() != "") {
                 fin = author.stream().distinct().filter(fin::contains).toList();
-            }
-            else{
+            } else {
                 fin = author;
             }
         }
-        //search by tags
-        if (search.getTag()!=""){
+        // search by tags
+        if (search.getTag() != "") {
             List<String> tagList = Arrays.asList(search.getTag().split(",", -1));
             for (String t : tagList) {
                 List<Tag> tag = tagRepository.findByName(t);
-                if (tag.isEmpty()){
+                if (tag.isEmpty()) {
                     continue;
                 }
                 Long tid = tag.getFirst().getId();
                 tags = taggingsRepository.findByTagId(tid).stream().map(Tagging::getResourceId).toList();
             }
-            if (search.getTitle()!=""||search.getAuthor()!=""){
+            if (search.getTitle() != "" || search.getAuthor() != "") {
                 fin = tags.stream().distinct().filter(fin::contains).toList();
-            }
-            else{
+            } else {
                 fin = tags;
             }
         }
-        if (search.getAuthor()==""&&search.getTitle()==""&&search.getTag()==""){
-            fin =  getAllResourceIds();
+        if (search.getAuthor() == "" && search.getTitle() == "" && search.getTag() == "") {
+            fin = getAllResourceIds();
         }
 
         return fin;
@@ -480,14 +536,14 @@ public class ResourceController {
     // like count
     /**
      * getlike
-     * <p> 
+     * <p>
      * takes in specific resource id and user id, gets and returns the boolean
      * status of this user liking the resource or not
      * 
      * 
-     * @param id     the id of the resource
-     
-
+     * @param id the id of the resource
+     * 
+     * 
      */
     @GetMapping("/{id}/like/{userId}")
     public ResponseEntity<Boolean> getLike(@PathVariable("id") Long id, @PathVariable("userId") Long userId) {
@@ -497,8 +553,8 @@ public class ResourceController {
     /**
      * getLikeCount
      * <p>
-     
-
+     * 
+     * 
      * @param id the id of the resource
      * @return updated count of total likes on this resource
      * 
@@ -513,8 +569,8 @@ public class ResourceController {
      * <p>
      * takes in specific resource id and JSON body SavedResource of resource to
      * save, adds this resource if there is no duplicate by user and resource id
-     *   
-              
+     * 
+     * 
      * @param id       the id of the resource
      * @param resource JSON SavedResource body of the resource to save
      * @return status 200 - ok
@@ -524,8 +580,8 @@ public class ResourceController {
     public ResponseEntity<String> saveResource(@PathVariable Long resourceId,
             @PathVariable Long userId, @PathVariable Long folderId) {
         // add if exists by rid and uid then duplicate error
-        if (!savedRepository.existsByUserIdAndResourceIdAndFolderId(userId,resourceId,folderId)) { // no double-likes
-           savedRepository.save(new SavedResource(userId,resourceId,folderId));
+        if (!savedRepository.existsByUserIdAndResourceIdAndFolderId(userId, resourceId, folderId)) { // no double-likes
+            savedRepository.save(new SavedResource(userId, resourceId, folderId));
             return ResponseEntity.status(HttpStatus.OK).build();
         } else {
             savedRepository.deleteByResourceIdAndUserIdAndFolderId(resourceId, userId, folderId);
@@ -535,15 +591,16 @@ public class ResourceController {
 
     }
 
-    @GetMapping ("/{resourceId}/save/{userId}")
-    public ResponseEntity<FolderList> isSaved (@PathVariable Long resourceId,
-            @PathVariable Long userId){
-        if (savedRepository.existsByUserIdAndResourceId(userId,resourceId)) { // no double-likes
+    @GetMapping("/{resourceId}/save/{userId}")
+    public ResponseEntity<FolderList> isSaved(@PathVariable Long resourceId,
+            @PathVariable Long userId) {
+        if (savedRepository.existsByUserIdAndResourceId(userId, resourceId)) { // no double-likes
             List<FolderViewLimited> fl = new ArrayList<>();
             List<SavedResource> s = savedRepository.findByUserIdAndResourceId(userId, resourceId);
             for (SavedResource resource : s) {
-                fl.add(new FolderViewLimited(userId, folderRepository.findByNumberAndUserId(resource.getNumber(),userId).getTitle()
-                , resource.getNumber()));
+                fl.add(new FolderViewLimited(userId,
+                        folderRepository.findByNumberAndUserId(resource.getNumber(), userId).getTitle(),
+                        resource.getNumber()));
             }
             return ResponseEntity.status(HttpStatus.OK).body(new FolderList(fl));
         } else {
