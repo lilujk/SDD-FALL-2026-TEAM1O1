@@ -32,7 +32,8 @@ public class History {
 
     /**
      * Constructs a new History object
-     * @param userId the ID of the user that viewed the resource
+     * 
+     * @param userId     the ID of the user that viewed the resource
      * @param resourceId the ID of the resource that the user viewed
      */
     public History(Long userId, Long resourceId) {
@@ -42,6 +43,7 @@ public class History {
 
     /**
      * Returns this object's unique ID
+     * 
      * @return this object's ID
      */
     public Long getId() {
@@ -50,6 +52,7 @@ public class History {
 
     /**
      * Returns the ID of the user that viewed the resource
+     * 
      * @return the user's ID
      */
     public Long getUserId() {
@@ -58,6 +61,7 @@ public class History {
 
     /**
      * Returns the ID of the resource that was viewed
+     * 
      * @return the resource's ID
      */
     public Long getResourceId() {
@@ -65,13 +69,20 @@ public class History {
     }
 
     /**
-     * Returns a {@link LocalDateTime} object representing when the resource was viewed
+     * Returns a {@link LocalDateTime} object representing when the resource was
+     * viewed
+     * 
      * @return an object representing the time the user viewed the resource
      */
     public LocalDateTime getViewed() {
         return viewed;
     }
 
+    /**
+     * Sets when the user last viewed the resource in this history entry.
+     *
+     * @param viewed the date and time the resource was last viewed
+     */
     public void setViewed(LocalDateTime viewed) {
         this.viewed = viewed;
     }
