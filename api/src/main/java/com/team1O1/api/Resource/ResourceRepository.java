@@ -7,25 +7,43 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
- * The `resources` table, plus its join tables via SQL queries:
- * `likes`, `taggings` / `warnings` / `medium` (labels, all pointing at
- * tags.id),
- * and clean-up of comments and saves when a resource is deleted.
+ * Repository for Resource entities.
+ * Spring Data JPA builds most query methods from their names; tag lookups use a
+ * native SQL query
+ * on the taggings and tags tables.
  */
 public interface ResourceRepository extends JpaRepository<Resource, Long> {
+    /**
+     * Finds a resource by its ID.
+     *
+     * @param id the ID of the resource
+     * @return the resource, or null if none exists
+     */
     Resource findById(long id);
 
+    /**
+     * Finds a resource by its ID.
+     *
+     * @param id the ID of the resource
+     * @return the resource, or null if none exists
+     */
     List<Resource> findByUserId(long id);
 
+    /**
+     * Finds all resources posted by a user.
+     *
+     * @param id the ID of the user
+     * @return the user's resources, or an empty list if they have none
+     */
     List<Resource> findByTitle(String title);
 
+    /**
+     * Finds the IDs of resources tagged with any of the given tag names.
+     *
+     * @param names the tag names to match
+     * @return the IDs of the matching resources, without duplicates
+     */
     @Query(value = "SELECT DISTINCT x.resource_id FROM taggings x JOIN tags t ON t.id = x.tag_id WHERE t.name IN (:names)", nativeQuery = true)
     List<Number> findIdsWithTags(@Param("names") Collection<String> names);
-
-    // @Transactional
-    // void deleteById(Long resourceId);
-    // List<Resource> findByUserIdAndTitle(long userId, String Title);
-
-    // List<Resource> findByTags();
 
 }

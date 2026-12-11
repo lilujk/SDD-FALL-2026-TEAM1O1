@@ -51,6 +51,11 @@ PATCH   /resource
 DELETE  /resource
 */
 
+/**
+ * REST controller for resources, including tags, warnings, likes, saves, view
+ * history and search.
+ * All routes are under {@code /resource}.
+ */
 @RestController
 @RequestMapping("/resource")
 public class ResourceController {
@@ -65,6 +70,13 @@ public class ResourceController {
     @Autowired
     private HistoryRepository historyRepository;
 
+    /**
+     * Converts a resource into the view sent to the frontend, including its tag IDs
+     * and warning codes.
+     *
+     * @param r the resource to convert
+     * @return the resource's view
+     */
     private ResourceView toView(Resource r) {
         List<Tagging> taggings = taggingsRepository.findByResourceId(r.getId());
         Long[] tagStrings = new Long[taggings.size()];
@@ -90,11 +102,44 @@ public class ResourceController {
 
     // ========================= Records ====================================
     // This defines the json that is returned to the front end
+    /**
+     * Request body for PATCH /resource/{id}. A null field leaves that value
+     * unchanged.
+     *
+     * @param title       the new title
+     * @param description the new description
+     * @param link        the new link
+     * @param free        the new access level (overridden by {@code access} if both
+     *                    are given)
+     * @param access      the new access level
+     * @param medium      the new medium code, 0 to 11
+     * @param warnings    the new warning codes, 0 to 3; an empty list clears all
+     *                    warnings
+     * @param tags        the new tag names, replacing all current tags; an empty
+     *                    list removes all tags
+     */
     public record ResourcePatch(String title, String description, String link,
             Integer free, Integer access,
             Integer medium, List<Integer> warnings, List<String> tags) {
     }
 
+    /**
+     * Response body for a single resource.
+     *
+     * @param id           the resource's ID (serialized as "Id")
+     * @param title        the resource's title
+     * @param userId       the ID of the user who posted the resource
+     * @param tags         the IDs of the resource's tags
+     * @param warnings     the resource's warning codes, 0 to 3
+     * @param free         the resource's access level
+     * @param medium       the resource's medium code, 0 to 11
+     * @param description  the resource's description
+     * @param link         the resource's link
+     * @param thumbnail    the resource's thumbnail (currently always null)
+     * @param approved     whether the resource has been approved
+     * @param validateLink whether the resource's link has been manually validated
+     * @param created      when the resource was created
+     */
     public record ResourceView(
             @JsonProperty("Id") Long id,
             @JsonProperty("title") String title,
@@ -111,6 +156,11 @@ public class ResourceController {
             @JsonProperty("created") LocalDateTime created) {
     }
 
+    /**
+     * Response body that wraps a list of resource IDs.
+     *
+     * @param resourceId the resource IDs
+     */
     public record ResourceList(
             @JsonProperty("resourceId") List<Long> resourceId) {
     }
@@ -119,9 +169,29 @@ public class ResourceController {
     public record LikeRequest(Long userId) {
     }
 
+    /**
+     * Response body for the validate-link routes.
+     *
+     * @param validateLink whether the resource's link has been manually validated
+     */
     public record ValidateLinkBody(Boolean validateLink) {
     }
 
+    /**
+     * Request body for POST /resource.
+     *
+     * @param title       the resource's title (required)
+     * @param userId      the ID of the user posting the resource (required)
+     * @param description the resource's description; defaults to empty
+     * @param link        the resource's link (required); "https://" is added if no
+     *                    scheme is given
+     * @param approved    whether the resource is approved; defaults to false
+     * @param access      the resource's access level; defaults to 0
+     * @param medium      the resource's medium code, 0 to 11 (required)
+     * @param warnings    the resource's warning codes, 0 to 3
+     * @param tags        the names of the resource's tags; new tags are created as
+     *                    needed
+     */
     public record ResourcePost(
             String title,
             Long userId,
@@ -145,7 +215,7 @@ public class ResourceController {
      * every resource
      * 
      * 
-     * @param none the id of the resource
+     * 
      * @return list of resource ids
      * 
      */
@@ -206,11 +276,13 @@ public class ResourceController {
     /**
      * captureView
      * <p>
+     * Records that a user viewed a resource, or updates the view time if they've
+     * viewed it before.
      * takes in specific user id and resource id, adds this view to resource
      * history, void return
      * 
      * 
-     * @param id         the id of the resource
+     * @param userId     the id of the user
      * @param resourceId resourceId of the resource to capture view for
      * 
      * 
@@ -257,6 +329,15 @@ public class ResourceController {
         return ResponseEntity.ok(rv);
     }
 
+    /**
+     * Tags a resource with the given tag names, creating any tags that don't exist
+     * yet.
+     * Names are trimmed, blanks are skipped and duplicates are ignored regardless
+     * of case.
+     *
+     * @param resourceId the ID of the resource to tag
+     * @param names      the tag names, or null to do nothing
+     */
     private void applyTags(Long resourceId, List<String> names) {
         if (names == null)
             return;
@@ -277,15 +358,33 @@ public class ResourceController {
         }
     }
 
+    /**
+     * Checks whether a medium code is valid.
+     *
+     * @param m the medium code
+     * @return true if the code is null or from 0 to 11
+     */
     private boolean isValidMedium(Integer m) {
         return m == null || (m >= 0 && m <= 11);
     }
 
+    /**
+     * Checks whether a list of warning codes is valid.
+     *
+     * @param codes the warning codes
+     * @return true if the list is null or every code is from 0 to 3
+     */
     private boolean isValidWarnings(List<Integer> codes) {
         return codes == null || codes.stream().allMatch(c -> c != null && c >= 0 && c <= 3);
     }
 
     // list of codes -> stored mask (null = no warnings)
+    /**
+     * Converts a list of warning codes into the bitmask stored in the database.
+     *
+     * @param codes the warning codes, 0 to 3
+     * @return the bitmask, or null if there are no warnings
+     */
     private Integer toWarningMask(List<Integer> codes) {
         if (codes == null || codes.isEmpty())
             return null;
@@ -296,6 +395,13 @@ public class ResourceController {
     }
 
     // stored mask -> list of codes, e.g. 9 -> [0, 3]
+    /**
+     * Converts a stored warning bitmask into a list of warning codes. For example,
+     * 9 becomes [0, 3].
+     *
+     * @param mask the stored bitmask, or null for no warnings
+     * @return the warning codes, or an empty list if there are none
+     */
     private List<Integer> warningCodes(Integer mask) {
         List<Integer> out = new ArrayList<>();
         if (mask == null)
@@ -315,7 +421,8 @@ public class ResourceController {
      * 
      * 
      * @param resource JSON Resource body of the resource to save
-     * @return status 200 - ok
+     * @return status 201 Created with the new resource's ID, or 400 if a required
+     *         field is missing or invalid
      * 
      */
     // import org.springframework.transaction.annotation.Transactional;
@@ -466,6 +573,7 @@ public class ResourceController {
 
     /**
      * filterByPrice
+     * Not implemented! Method stub
      * <p>
      * takes in specified price, finds the set of resources
      * in that price category, and returns list of resource
@@ -502,12 +610,12 @@ public class ResourceController {
     /**
      * searchResources
      * <p>
-     * takes in specif ic JSON Search body, finds the set of resources
+     * takes in specific JSON Search body, finds the set of resources
      * with the specified title, author, or tags given by that body, and returns
      * list of resource
      * id's corresponding to the search query
      * 
-     * @param search the JSON S ear ch body
+     * @param search the JSON Search body
      * @return list of resource id's
      * 
      */
@@ -621,13 +729,16 @@ public class ResourceController {
     /**
      * saveResource
      * <p>
-     * takes in specific resource id and JSON body SavedResource of resource to
-     * save, adds this resource if there is no duplicate by user and resource id
+     * saves a resource to one of a user's folders, or removes it if it's already
+     * saved there.
+     * POST /resource/{resourceId}/save/{userId}/{folderId}
      * 
      * 
-     * @param id       the id of the resource
-     * @param resource JSON SavedResource body of the resource to save
-     * @return status 200 - ok
+     * * @param resourceId the ID of the resource
+     * 
+     * @param userId   the ID of the user
+     * @param folderId the ID of the folder
+     * @return 200 OK
      * 
      */
     @PostMapping("/{resourceId}/save/{userId}/{folderId}")
@@ -645,6 +756,16 @@ public class ResourceController {
 
     }
 
+    /**
+     * Gets the folders a user has saved a resource to.
+     * GET /resource/{resourceId}/save/{userId}
+     *
+     * @param resourceId the ID of the resource
+     * @param userId     the ID of the user
+     * @return 200 OK with the folders containing the resource, or 200 OK with an
+     *         empty body if the
+     *         user hasn't saved it
+     */
     @GetMapping("/{resourceId}/save/{userId}")
     public ResponseEntity<FolderList> isSaved(@PathVariable Long resourceId,
             @PathVariable Long userId) {
