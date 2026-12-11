@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export type ResourceTagType = "medium" | "price" | "topical" | "warning";
 
-// Used for setting the categories of different tags and assigning them a display color
+// Used for setting the categories of different tags and assigning them a display color.
 const backgroundColors: Record<ResourceTagType, string> = {
   medium: "bg-blue-100",
   price: "bg-emerald-100",
@@ -21,7 +21,7 @@ export type ResourceTagProps = {
   id?: string;
 };
 
-// Establishes the consistent styling for tags across all pages of the site
+// Establishes the consistent styling for tags across all pages of the site.
 export default function ResourceTag({
   name,
   type,

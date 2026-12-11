@@ -2,7 +2,7 @@
 
 import FormCheckboxInput from "./FormCheckbox";
 
-// Preset tag groupings and options for users to select in the search pane
+// Preset tag groupings and options for users to select in the search pane.
 const checkboxGroups = [
   { label: "Include Price(s):", options: ["Free", "Freemium", "Premium"] },
   {
@@ -15,12 +15,8 @@ const checkboxGroups = [
   },
 ];
 
-
-/* 
- * Creates a reusable search pane for use on the search pages and search results page for 
- * refining searches further. The form contains several different categories of fields,
- * allowing the user to search across a variety of criteria.
- */
+// Creates a reusable search pane for use on the search pages and search results page for refining searches further. 
+// The form contains several different categories of fields, allowing the user to search across a variety of criteria.
 export default function SearchPane() {
   return (
     <div className="flex min-w-75 flex-col overflow-hidden rounded-xl border border-gray-300 text-black mb-10">

@@ -4,7 +4,7 @@ import landingbackground from '../../public/holographic-rainbow2.jpg'
 import ResourceTag from '../../components/ResourceTag';
 import Link from 'next/link';
 
-// A preset list of featured topics for new users to browse, in case they are unsure where to start 
+// A preset list of featured topics for new users to browse, in case they are unsure where to start. 
 const FeaturedTopicsTags = [
   <ResourceTag key="calligraphy" name="Calligraphy" type="topical" isReal id="3" />,
   <ResourceTag key="hues" name="Hues" type="topical" isReal id="7" />,

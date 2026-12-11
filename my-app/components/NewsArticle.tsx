@@ -1,6 +1,6 @@
 import React from "react";
 
-// Represents a listing for a news article on the news page
+// Represents a listing for a news article on the news page.
 export default function NewsArticle({
   title = "News Title",
   description = "News Desc",

@@ -8,11 +8,11 @@ import { useRouter } from "next/navigation";
 import { getSession, postResource } from "../lib/api.js";
 import ErrorBanner from "@/components/ErrorBanner";
 
-// This page essentially serves as a form for users to share new resources to the site
+// This page essentially serves as a form for users to share new resources to the site.
 export default function AddResource() {
   const router = useRouter();
 
-  // Initializing variables to capture the user inputs and other needed status states
+  // Initializing variables to capture the user inputs and other needed status states.
   const [title, setTitle] = useState("");
   const [link, setLink] = useState("");
   const [description, setDescription] = useState("");
@@ -26,12 +26,9 @@ export default function AddResource() {
   const [selectedMedium, setSelectedMedium] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
 
-  /*
-   * Mappings are included below for price, medium, and warnings.
-   * They are used in the post request, as the database stores 
-   * these tags as numbers rather than as strings
-   */
-
+ 
+  // Mappings are included below for price, medium, and warnings.
+  // They are used in the post request, as the database stores these tags as numbers rather than as strings.
   const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
   const priceAccess: Record<string, number> = {
     "Free": 0,
@@ -66,7 +63,7 @@ export default function AddResource() {
 
   const [warningTags, setWarningTags] = useState<string[]>([]);
 
-  // Helper function for adding a warning tag to the list of selected tags
+  // Helper function for adding a warning tag to the list of selected tags.
   const addWarningTag = () => {
     const tag = toTitleCase(warningInput);
     if (!tag) return;
@@ -77,7 +74,7 @@ export default function AddResource() {
     setWarningInput("");
   };
 
-  // Helper function for visually "selecting" a warning tag upon click
+  // Helper function for visually "selecting" a warning tag upon click.
   function toggleWarningTag(warning: string) {
   setWarningTags((current) =>
     current.includes(warning)
@@ -88,7 +85,7 @@ export default function AddResource() {
   
   const [topicalTags, setTopicalTags] = useState<string[]>([]);
 
-  // Helper function for adding a topical tag to the list of selected tags
+  // Helper function for adding a topical tag to the list of selected tags.
   const addTopicalTag = () => {
     const tag = toTitleCase(topicalInput);
     if (!tag) return;
@@ -99,8 +96,8 @@ export default function AddResource() {
     setTopicalInput("");
   };
 
-  // This function is used to check/verify that a user is signed in
-  // Add resource functionality should only be allowed if the user has an account and is signed in
+  // This function is used to check/verify that a user is signed in.
+  // Add resource functionality should only be allowed if the user has an account and is signed in.
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -119,7 +116,7 @@ export default function AddResource() {
       const { session, userId } = await checkSession();
       if (cancelled) return;
   
-      // Upon page load, if the user is not signed into an account, redirect them to the login page
+      // Upon page load, if the user is not signed into an account, redirect them to the login page.
       if (!session) {
         router.replace("/account-management/login");
         return;
@@ -143,8 +140,8 @@ export default function AddResource() {
   event.preventDefault();
   setError("");
 
-  // AI Certification checkbox must be verified before the form is able to be submitted
-  // Otherwise, set error messsage for error banner
+  // AI Certification checkbox must be verified before the form is able to be submitted.
+  // Otherwise, set error messsage for error banner.
   if (!certified) {
     setError("Please check the certification box.");
     return;
@@ -159,13 +156,13 @@ export default function AddResource() {
   try {
     const { data: session } = await getSession();
 
-    // Double checking that the user is logged in; otherwise, redirect to login page
+    // Double checking that the user is logged in; otherwise, redirect to login page.
     if (!session.session || !session.userId) {
       router.push("/account/login");
       return;
     }
 
-    // Send the user's new resource details to the database
+    // Send the user's new resource details to the database.
     await postResource(session.userId, {
       title,
       userId: session.userId,
@@ -178,7 +175,7 @@ export default function AddResource() {
       approved: true,
     });
 
-    // After creating the new resource, redirect the user to the search page
+    // After creating the new resource, redirect the user to the search page.
     router.push("/explore");
   } catch {
     setError("We couldn't submit your resource. Please ensure all fields are filled and try again.");

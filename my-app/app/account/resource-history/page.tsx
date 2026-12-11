@@ -34,7 +34,7 @@ type Resource = {
   viewed: string;
 };
 
-// Resource history keeps track of all of the resources a user has viewed recently
+// Resource history keeps track of all of the resources a user has viewed recently.
 export default function ResourceHistory() {
   const router = useRouter();
 
@@ -42,7 +42,7 @@ export default function ResourceHistory() {
   const [checkingSession, setCheckingSession] = useState(true);
   const [resources, setResources] = useState<Resource[]>([]);
 
-  // This function is used to format the timestamp of the viewing for each resource
+  // This function is used to format the timestamp of the viewing for each resource.
   function formatViewed(viewed: string) {
     const date = new Date(viewed);
 
@@ -57,13 +57,13 @@ export default function ResourceHistory() {
     }).format(date);
   }
 
-  // On page load, fetch the resources that this user has viewed recently (top 20 most recent)
+  // On page load, fetch the resources that this user has viewed recently (top 20 most recent).
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
-        // Ensure the user is signed in; otherwise, redirect them to log in
+        // Ensure the user is signed in; otherwise, redirect them to log in.
         const { data: sessionData } = await getSession();
         if (cancelled) return;
 
@@ -78,11 +78,11 @@ export default function ResourceHistory() {
           return;
         }
 
-        // Fetch the user's resource history from the database
+        // Fetch the user's resource history from the database.
         const { data: historyItems } = await getUserResourceHistory(userId);
 
-        // For each resource retrieved, use the resource id and the viewing time
-        // Skip any resources that have since been deleted
+        // For each resource retrieved, use the resource id and the viewing time.
+        // Skip any resources that have since been deleted.
         const historyResources = (
           await Promise.all(
             (historyItems as HistoryItem[]).map(async (item) => {

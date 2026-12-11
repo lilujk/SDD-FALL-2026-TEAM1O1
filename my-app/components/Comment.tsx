@@ -14,12 +14,11 @@ type CommentProps = {
   isLiked: boolean;
 };
 
-/* This component stores all of the display details of an individual comment
-   in a card format, containing information pertaining to:
-   - Comment Author
-   - Comment Content
-   - Comment Like Count and Status
-*/
+// This component stores all of the display details of an individual comment.
+// Uses a card format, containing information pertaining to:
+//  - Comment Author
+//  - Comment Content
+//  - Comment Like Count and Status
 export default function Comment({resourceId, commentId, author, comment, likecount, isLiked: initialIsLiked,}: CommentProps) {
   const router = useRouter();
   const [isLiked, setIsLiked] = useState(initialIsLiked);

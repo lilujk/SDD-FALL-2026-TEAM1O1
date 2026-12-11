@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 
-/* 
- * This component is used for the Account pages
- * It includes all Account functions and options for a signed in user
- */
+// This component is used for the Account pages.
+// It includes all Account functions and options for a signed in user.
 export default function AccountNavBar() {
   return (
     <nav className="flex flex-col items-center gap-6 text-xl text-black mx-5 mb-10 ml-10">

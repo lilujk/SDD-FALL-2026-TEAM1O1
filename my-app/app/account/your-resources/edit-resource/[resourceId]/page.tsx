@@ -35,9 +35,9 @@ const warningMappings: Record<string, number> = {
   Epilepsy: 0, Nudity: 1, "Blood/Gore": 2, Volume: 3,
 };
 
-// Form for updating details regarding a specific resource
+// Form for updating details regarding a specific resource.
 export default function EditResource() {
-  // Variables to save the current details for the resource
+  // Variables to save the current details for the resource.
   const [description, setDescription] = useState("");
   const priceOptions = ["Free", "Freemium", "Premium"];
   const [title, setTitle] = useState("");
@@ -55,13 +55,13 @@ export default function EditResource() {
   const { resourceId } = useParams<{ resourceId: string }>();
   const router = useRouter();
 
-  // On page load, fetch all of the current resource information, and display it in an editable format
+  // On page load, fetch all of the current resource information, and display it in an editable format.
   useEffect(() => {
     let cancelled = false;
 
     (async () => {
       try {
-        // Must verify that the user is signed in and is the same user who shared this resource
+        // Must verify that the user is signed in and is the same user who shared this resource.
         const { data: session } = await getSession();
 
         if (!session.session) {
@@ -71,7 +71,7 @@ export default function EditResource() {
 
         const { data: resource } = await getResource(resourceId);
 
-        // If the user is not signed in or the owner of the resource, divert them to the search page
+        // If the user is not signed in or the owner of the resource, divert them to the search page.
         if (String(resource.userId) !== String(session.userId)) {
           router.replace("/explore");
           return;
@@ -79,7 +79,7 @@ export default function EditResource() {
 
         if (cancelled) return;
 
-        // Capture the users edits for each/all of the fields
+        // Capture the users edits for each/all of the fields.
         setTitle(resource.title ?? "");
         setLink(resource.link ?? "");
         setDescription(resource.description ?? "");
@@ -127,7 +127,7 @@ function addTopicalTag() {
   setTopicalInput("");
 }
 
-  // On submit, save the user's edits to the resource
+  // On submit, save the user's edits to the resource.
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -136,13 +136,13 @@ function addTopicalTag() {
     try {
       const { data: session } = await getSession();
 
-      // Verify that the user is still signed in; otherwise, send them back to log in
+      // Verify that the user is still signed in; otherwise, send them back to log in.
       if (!session.session) {
         router.replace("/account-management/login");
         return;
       }
 
-      // Save the resource changes in the database
+      // Save the resource changes in the database.
       await patchResource(resourceId, {
         title,
         link,
@@ -153,7 +153,7 @@ function addTopicalTag() {
         tags: topicalTags,
       });
 
-      // Display the updated resource page with the users changes
+      // Display the updated resource page with the users changes.
       router.push(`/individual-resource/${resourceId}`);
     } catch {
       setError("We couldn't save your changes. Please check your details and try again.");

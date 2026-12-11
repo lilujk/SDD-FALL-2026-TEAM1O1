@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { postLogin, getSession } from "../../lib/api.js";
 import ErrorBanner from "@/components/ErrorBanner";
 
-// Standard account login - requires a valid username and password pair
+// Standard account login - requires a valid username and password pair.
 export default function Login() {
   const router = useRouter();
 
@@ -15,7 +15,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // This function is used to check/verify that a user is signed in
+  // This function is used to check/verify that a user is signed in.
   const checkSession = async(): Promise<boolean> => {
     try {
       const { data } = await getSession();
@@ -32,7 +32,7 @@ export default function Login() {
       const hasSession = await checkSession();
       if (cancelled) return;
 
-      // If the person is already signed in, redirect them to profile rather than allowing them to sign in again
+      // If the person is already signed in, redirect them to profile rather than allowing them to sign in again.
       if (hasSession) {
         router.replace("/account/profile");
       } else {
@@ -52,8 +52,8 @@ export default function Login() {
 
     console.log({ username })
     
-    // Upon form submission, attempt to validate the user's credentials
-    // If positive response, sign the user in and redirect them to their profile
+    // Upon form submission, attempt to validate the user's credentials.
+    // If positive response, sign the user in and redirect them to their profile.
     try {
       await postLogin(username, password);
       router.replace("/account/profile");
@@ -66,7 +66,7 @@ export default function Login() {
 
   if (checkingSession) return null;
 
-  // The login form itself
+  // The login form itself.
   return (
       <div className="flex justify-center">
         

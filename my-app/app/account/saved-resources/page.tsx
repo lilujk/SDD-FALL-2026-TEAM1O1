@@ -12,8 +12,8 @@ type UserFolder = {
   folderNumber: number;
 };
 
-// The central page for all of a users saved resources - displays active folders
-// User will select one to see its corresponding saved resources
+// The central page for all of a users saved resources - displays active folders.
+// User will select one to see its corresponding saved resources.
 export default function SavedResources() {
   const router = useRouter();
 
@@ -23,7 +23,7 @@ export default function SavedResources() {
   
   const [folders, setFolders] = useState<UserFolder[]>([]);
 
-  // This function is used to check/verify that a user is signed in
+  // This function is used to check/verify that a user is signed in.
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -33,7 +33,7 @@ export default function SavedResources() {
     }
   };
 
-  // On page load, verify the user is signed in, and fetch their folders
+  // On page load, verify the user is signed in, and fetch their folders.
   useEffect(() => {
     let cancelled = false;
 

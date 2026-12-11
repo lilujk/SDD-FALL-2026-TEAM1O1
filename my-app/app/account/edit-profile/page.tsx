@@ -6,7 +6,7 @@ import AccountNavBar from "@/components/AccountNavBar";
 import { getSession, getUser, updateUserProfile } from "../../lib/api.js";
 import ErrorBanner from "@/components/ErrorBanner";
 
-// Form that allows users to edit their profile details
+// Form that allows users to edit their profile details.
 export default function EditProfile() {
    const [username, setUsername] = useState("");
    const [email, setEmail] = useState("");
@@ -18,7 +18,7 @@ export default function EditProfile() {
 
    const router = useRouter();
 
-   // On page load, display the edit form to the user and populate it with the user's current profile information
+   // On page load, display the edit form to the user and populate it with the user's current profile information.
    useEffect(() => {
       let cancelled = false;
 
@@ -26,7 +26,7 @@ export default function EditProfile() {
          try {
             const { data: session } = await getSession();
 
-            // A user must be signed in to edit their profile; if they are not, redirect to login page
+            // A user must be signed in to edit their profile; if they are not, redirect to login page.
             if (!session.session) {
             router.replace("/account-management/login");
             return;
@@ -37,7 +37,7 @@ export default function EditProfile() {
             return;
             }
 
-            // If the user is signed in, obtain their profile details, and fill in the form with those fields
+            // If the user is signed in, obtain their profile details and fill in the form with those fields.
             const { data: user } = await getUser(session.userId);
             if (cancelled) return;
 
@@ -61,7 +61,7 @@ export default function EditProfile() {
       };
    }, [router]);
 
-   // Function that runs when a user is done editing their profile
+   // Function that runs when a user is done editing their profile.
    async function handleSave(event: FormEvent<HTMLFormElement>) {
       event.preventDefault();
 
@@ -74,14 +74,14 @@ export default function EditProfile() {
       setLoading(true);
 
       try {
-         // Save the user profile edits to the database
+         // Save the user profile edits to the database.
          const { data: user } = await updateUserProfile(userId, {
             username,
             email,
             bio,
          });
 
-         // After saving their changes, redirect the user to their new profile
+         // After saving their changes, redirect the user to their new profile.
          router.replace("/account/profile");
 
       } catch {

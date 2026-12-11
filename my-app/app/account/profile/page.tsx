@@ -6,7 +6,7 @@ import { postLogout, getSession, getUser } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 import ErrorBanner from "@/components/ErrorBanner";
 
-// This is the central home page for the user profile features
+// This is the central home page for the user profile features.
 export default function Account() {
   const router = useRouter();
 
@@ -17,7 +17,7 @@ export default function Account() {
   const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // This function is used to check/verify that a user is signed in
+  // This function is used to check/verify that a user is signed in.
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -27,7 +27,7 @@ export default function Account() {
     }
   };
 
-  // On page load, fetch the user profile details and display them
+  // On page load, fetch the user profile details and display them.
   useEffect(() => {
     let cancelled = false;
 
@@ -35,7 +35,7 @@ export default function Account() {
       const { session, userId } = await checkSession();
       if (cancelled) return;
 
-      // If there is no user signed in, redirect to the login page
+      // If there is no user signed in, redirect to the login page.
       if (!session) {
         router.replace("/account-management/login");
         return;
@@ -47,7 +47,7 @@ export default function Account() {
         return;
       }
       
-      // Otherwise, attempt to fetch the user profile details and display them on screen
+      // Otherwise, attempt to fetch the user profile details and display them on screen.
       try {
         const { data } = await getUser(userId);
         if (cancelled) return;
@@ -72,13 +72,13 @@ export default function Account() {
 
   }, [router]);
 
-  // Allows the user to log out of their account
+  // Allows the user to log out of their account.
   const handleLogout = async(e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    // Attempt to log the user out and redirect them to the home page
+    // Attempt to log the user out and redirect them to the home page.
     try {
       await postLogout();
       router.replace("/home");

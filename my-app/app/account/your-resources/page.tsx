@@ -25,7 +25,7 @@ type Resource = {
   displayTags?: ResourceTagProps[];
 };
 
-// This page helps a user keep track of and manage any resources they have personally shared
+// This page helps a user keep track of and manage any resources they have personally shared.
 export default function YourResources() {
   const router = useRouter();
 
@@ -35,26 +35,26 @@ export default function YourResources() {
   const [resources, setResources] = useState<Resource[]>([]);
   const [validatedResources, setValidatedResources] = useState<Record<string, boolean>>({});
 
-  // Some variables for handling the resource link checks
+  // Some variables for handling the resource link checks.
    const [dialogResourceId, setDialogResourceId] = useState<number | string | null>(null);
    const [validating, setValidating] = useState(false);
    const [dialogError, setDialogError] = useState("");
    const dialogRef = useRef<HTMLDialogElement>(null);
 
-   // Dialog is used to provide context to the user for the resource link checks
+   // Dialog is used to provide context to the user for the resource link checks.
    const openDialog = (id: number | string) => {
       setDialogError("");
       setDialogResourceId(id);
       dialogRef.current?.showModal();
    };
 
-   // The dialog gives the user the option to close without action (not validating)
+   // The dialog gives the user the option to close without action (not validating).
    const closeDialog = () => {
    if (validating) return;
    dialogRef.current?.close();
    };
 
-   // This handles the validation by sending a post request if a resource is validated
+   // This handles the validation by sending a post request if a resource is validated.
    const handleValidate = async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       if (dialogResourceId === null) return;
@@ -75,7 +75,7 @@ export default function YourResources() {
       }
    };
 
-   // This function is used to check/verify that a user is signed in
+   // This function is used to check/verify that a user is signed in.
   const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
     try {
       const { data } = await getSession();
@@ -90,7 +90,7 @@ export default function YourResources() {
 
    (async () => {
       try {
-         //Ensures the user is logged in
+         // Ensures the user is logged in.
          const { session, userId } = await checkSession();
          if (cancelled) return;
 
@@ -117,7 +117,7 @@ export default function YourResources() {
             })
          );
 
-         // Fetches all resources produced by the given user and populates the variable
+         // Fetches all resources produced by the given user and populates the variable.
          if (!cancelled) {
             setResources(fetchedResources);
 
@@ -145,7 +145,7 @@ export default function YourResources() {
    };
    }, [router]);
 
-  // Ensures the session is loaded before the page
+  // Ensures the session is loaded before the page.
   if (checkingSession) return null;
 
   return (
@@ -211,11 +211,11 @@ export default function YourResources() {
             setDialogError("");
          }}
          onCancel={(e) => {
-            // Block Escape while a request is in flight
+            // Block Escape while a request is in flight.
             if (validating) e.preventDefault();
          }}
          onClick={(e) => {
-            // Clicks on the backdrop land on the <dialog> itself
+            // Clicks on the backdrop land on the <dialog> itself.
             if (e.target === e.currentTarget) closeDialog();
          }}
          className="m-auto w-96 rounded-lg bg-white p-0 shadow-xl backdrop:bg-black/50"

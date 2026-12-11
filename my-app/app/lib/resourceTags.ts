@@ -13,7 +13,7 @@ type ResourceData = {
 const toTitleCase = (text: string) =>
   text.trim().toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-// Medium mappings for hardcoded medium values
+// Medium mappings for hardcoded medium values.
 const mediumNameById: Record<number, string> = {
   0: "Video",
   1: "Book",
@@ -29,7 +29,7 @@ const mediumNameById: Record<number, string> = {
   11: "Forum",
 };
 
-// Price mappings for hardcoded price values
+// Price mappings for hardcoded price values.
 const priceByAccess: Record<number, string> = {
   0: "Free",
   1: "Free with Registration",
@@ -44,7 +44,7 @@ const warningNameById: Record<number, string> = {
   3: "Volume",
 };
 
-// This is a helper method used to aid in displaying the fetched tags for resource listings across the site
+// This is a helper method used to aid in displaying the fetched tags for resource listings across the site.
 export async function getResourceDisplayTags(
   resource: ResourceData
 ): Promise<ResourceTagProps[]> {
@@ -60,25 +60,25 @@ export async function getResourceDisplayTags(
     })
   );
 
-  // Extracting the medium tag
+  // Extracting the medium tag.
   const mediumName =
     resource.medium == null
       ? ""
       : mediumNameById[Number(resource.medium)] ?? "";
 
-  // Extracting the price tag
+  // Extracting the price tag.
   const access = resource.access ?? resource.free;
   const priceName =
     resource.price ??
     (access == null ? "" : priceByAccess[Number(access)] ?? "");
 
-  // Extracting the warning tags
+  // Extracting the warning tags.
   const warningTags = (resource.warnings ?? []).map((warningId) => ({
     name: warningNameById[Number(warningId)] ?? String(warningId),
     type: "warning" as const,
   }));
 
-  // Assembling one collection of tags with all of the tag types combined
+  // Assembling one collection of tags with all of the tag types combined.
   return [
     ...topicalTags,
     ...(mediumName ? [{ name: mediumName, type: "medium" as const }] : []),

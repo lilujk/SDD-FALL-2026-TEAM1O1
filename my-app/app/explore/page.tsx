@@ -47,10 +47,9 @@ function isNotFound(err: any) {
   return err?.response?.status === 404 || err?.status === 404;
 }
 
-/* This page sets up the heart of the site; this is where users will be able to search for resources
-   that fit what they are looking to learn more about. Users will be able to do a simple search or
-   an advanced search which allows the user to search by title, author, tags, warnings, and more.
- *  */
+// This page sets up the heart of the site; this is where users will be able to search for resources
+// that fit what they are looking to learn more about. Users will be able to do a simple search or
+// an advanced search which allows the user to search by title, author, tags, warnings, and more.
 export default function Explore({}) {
   const [tagNamesQ, setTagNamesQ] = useState("");
   const [authorQ, setAuthorQ] = useState("");
@@ -106,13 +105,9 @@ export default function Explore({}) {
   }, []);
 
 
-  // This function sets up how each type of search is carried out (which functions are used)
+  // This function sets up how each type of search is carried out (which functions are used).
   async function handleSearch(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // const tagsQ = tagNames.trim();
-    // const authorQ = author.trim();
-    // const titleQ = title.trim();
-    // const generalQ = generalSearch.trim();
 
     setTagNamesQ(tagNamesQ.trim());
     setAuthorQ(authorQ.trim());
@@ -292,50 +287,3 @@ export default function Explore({}) {
     </div>
   );
 }
-
-
-/* Fabricated list of resources for display / tempo demo purposes */
-
-// const title = "Poline — Esoteric Color Palette Generation Library";
-// const description =
-//   "Poline is an interactive color palette generator that helps you explore and create distinctive color combinations. Adjust colors and their positions to shape a palette that fits your project.";
-// const tags = [
-//   { name: "Color", type: "topical" },
-//   { name: "Palettes", type: "topical" },
-//   { name: "Hues", type: "topical" },
-//   { name: "Web Tool", type: "medium" },
-//   { name: "Free", type: "price" },
-// ] as const;
-
-// const title2 = "Google Fonts";
-// const description2 =
-//   "Google Fonts is a library where you can browse, preview, and download open-source fonts for your projects. It makes it easy to explore different type styles and find one that fits your design.";
-// const tags2 = [
-//   { name: "Fonts", type: "topical" },
-//   { name: "Typography", type: "topical" },
-//   { name: "Web Tool", type: "medium" },
-//   { name: "Free", type: "price" },
-// ] as const;
-
-// const title3 = "Line of Action";
-// const description3 =
-//   "Line of Action provides timed photo references to help artists practice figure drawing, gesture, proportions, and movement.";
-// const tags3 = [
-//   { name: "Figure Drawing", type: "topical" },
-//   { name: "Anatomy", type: "topical" },
-//   { name: "Sketching", type: "topical" },
-//   { name: "Web Tool", type: "medium" },
-//   { name: "Free", type: "price" },
-//   { name: "Nudity", type: "warning" },
-// ] as const;
-
-// const title4 = "Krita";
-// const description4 =
-//   "Krita is a free, open-source digital painting program for creating illustrations, concept art, comics, and animations.";
-// const tags4 = [
-//   { name: "Digital Art", type: "topical" },
-//   { name: "Sketching", type: "topical" },
-//   { name: "Drawing", type: "topical" },
-//   { name: "Application", type: "medium" },
-//   { name: "Free", type: "price" },
-// ] as const;

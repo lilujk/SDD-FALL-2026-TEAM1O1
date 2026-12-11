@@ -2,10 +2,8 @@ type ErrorBannerProps = {
   message: string;
 };
 
-/* 
- * This error banner is used for all error messages across the website;
- * it is simply a red banner that takes in a message argument
- */
+// This error banner is used for all error messages across the website.
+// It is simply a red banner that takes in a message argument.
 export default function ErrorBanner({ message }: ErrorBannerProps) {
   if (!message) return null;
 
