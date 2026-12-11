@@ -12,6 +12,10 @@ import com.team1O1.api.Taggings.TaggingsRepository;
 
 @RestController
 // @RequestMapping("/tag")
+/**
+ * REST controller for creating tags, tagging resources and looking up tags.
+ * All routes are under {@code /tag}.
+ */
 public class TagController {
     // ========================= Repositories ===================================
     @Autowired
@@ -23,6 +27,16 @@ public class TagController {
     // post list of tags
     // add request body definition
     // POST /tag/{resourceId}/{tags} e.g. POST /tags/2/watercolor+painting
+    /**
+     * Tags a resource with one or more tag names, creating any tags that don't
+     * exist yet.
+     * New tags are created as top-level tags.
+     * POST /tag/{resourceId}/{tags}, for example POST /tag/2/watercolor+painting
+     *
+     * @param resourceId the ID of the resource to tag
+     * @param tags       tag names separated by "+"; blank names are skipped
+     * @return 200 OK
+     */
     @PostMapping("/tag/{resourceId}/{tags}")
     public ResponseEntity<String> sendTags(@PathVariable("resourceId") Long resourceId,
             @PathVariable("tags") String tags) {
@@ -38,9 +52,16 @@ public class TagController {
         }
         return ResponseEntity.ok().build();
     }
+
     //
     // GET /tag/name/{name} -> 200 Tag | 404
-
+    /**
+     * Finds a tag by its name.
+     * GET /tag/name/{name}
+     *
+     * @param name the tag's name; spaces at either end are ignored
+     * @return 200 OK with the tag, or 404 if no tag has that name
+     */
     @GetMapping("/tag/name/{name}")
     public ResponseEntity<Tag> getTagByName(@PathVariable("name") String name) {
         return tagRepository.findByName(name.trim()).stream()
@@ -50,6 +71,13 @@ public class TagController {
     }
 
     // GET /tag/{tagId} -> 200 Tag | 404
+    /**
+     * Finds a tag by its ID.
+     * GET /tag/{tagId}
+     *
+     * @param tagId the ID of the tag
+     * @return 200 OK with the tag, or 404 if it doesn't exist
+     */
     @GetMapping("/tag/{tagId}")
     public ResponseEntity<Tag> getTag(@PathVariable("tagId") Integer tagId) {
         return tagRepository.findById(tagId)
@@ -57,11 +85,4 @@ public class TagController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    /*
-     * Set<String> result = list.stream()
-     * .distinct()
-     * .filter(otherList::contains)
-     * .collect(Collectors.toSet());
-     * 
-     */
 }

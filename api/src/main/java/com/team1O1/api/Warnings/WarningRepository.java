@@ -5,10 +5,28 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Repository for {@link Warning} entities, which link a content-warning tag to
+ * a resource.
+ * Spring Data JPA builds the query methods from their names.
+ */
 @Repository
-public interface WarningRepository extends JpaRepository<Warning, Long>  {
-      // Find a taggin by tag Id
-    List<Warning> findByTagId(Long tagId);
-    // Find all taggings with a specific resource ID
-    List<Warning> findByResourceId(Long resourceId);
+public interface WarningRepository extends JpaRepository<Warning, Long> {
+  // Find a taggin by tag Id
+  /**
+   * Finds every resource link that uses a warning tag.
+   *
+   * @param tagId the ID of the warning tag
+   * @return the warnings that use the tag, or an empty list if there are none
+   */
+  List<Warning> findByTagId(Long tagId);
+
+  // Find all taggings with a specific resource ID
+  /**
+   * Finds all warnings on a resource.
+   *
+   * @param resourceId the ID of the resource
+   * @return the resource's warnings, or an empty list if it has none
+   */
+  List<Warning> findByResourceId(Long resourceId);
 }

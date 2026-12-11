@@ -7,18 +7,61 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
 
+/**
+ * Repository for {@link SavedResource} entities, which record that a user saved
+ * a resource to one
+ * of their folders. Spring Data JPA builds the query methods from their names.
+ */
 @Repository
-public interface SavedResourcedRepository extends JpaRepository<SavedResource, Long>  {
-      // Find a taggin by tag Id
-    List<SavedResource> findByUserIdAndFolderId(Long userId, Long folderId);
+public interface SavedResourcedRepository extends JpaRepository<SavedResource, Long> {
 
-    boolean existsByUserIdAndResourceId(Long userId, Long resourceId);
-    List<SavedResource> findByUserIdAndResourceId(Long userId, Long resourceId);
-    boolean existsByUserIdAndResourceIdAndFolderId(Long userId, Long resourceId,Long folderId);
+  /**
+   * Finds everything a user has saved to one folder.
+   *
+   * @param userId   the ID of the user
+   * @param folderId the folder
+   * @return the saved resources in the folder, or an empty list if it's empty
+   */
+  List<SavedResource> findByUserIdAndFolderId(Long userId, Long folderId);
 
+  /**
+   * Checks whether a user has saved a resource to any of their folders.
+   *
+   * @param userId     the ID of the user
+   * @param resourceId the ID of the resource
+   * @return true if the resource is in at least one of the user's folders,
+   *         otherwise false
+   */
+  boolean existsByUserIdAndResourceId(Long userId, Long resourceId);
 
+  /**
+   * Finds every save of a resource across a user's folders.
+   *
+   * @param userId     the ID of the user
+   * @param resourceId the ID of the resource
+   * @return one entry for each folder the resource is saved in, or an empty list
+   *         if there are none
+   */
+  List<SavedResource> findByUserIdAndResourceId(Long userId, Long resourceId);
 
-    @Transactional
+  /**
+   * Checks whether a user has saved a resource to a specific folder.
+   *
+   * @param userId     the ID of the user
+   * @param resourceId the ID of the resource
+   * @param folderId   the folder
+   * @return true if the resource is saved in that folder, otherwise false
+   */
+  boolean existsByUserIdAndResourceIdAndFolderId(Long userId, Long resourceId, Long folderId);
+
+  /**
+   * Removes a resource from one of a user's folders. Runs in its own transaction.
+   * Does nothing if the resource isn't saved there.
+   *
+   * @param resourceId the ID of the resource
+   * @param userId     the ID of the user
+   * @param folderId   the folder
+   */
+  @Transactional
   void deleteByResourceIdAndUserIdAndFolderId(Long resourceId, Long userId, Long folderId);
-    // Find all taggings with a specific resource ID
 }

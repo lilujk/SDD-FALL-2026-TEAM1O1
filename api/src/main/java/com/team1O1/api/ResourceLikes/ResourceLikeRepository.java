@@ -5,22 +5,59 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Repository for ResourceLike entities, which record that a user liked
+ * a resource.
+ * Spring Data JPA builds the query methods from their names.
+ */
 @Repository
 public interface ResourceLikeRepository extends JpaRepository<ResourceLike, Long> {
 
   // All likes by one user
+  /**
+   * Finds all likes made by a user.
+   *
+   * @param userId the ID of the user
+   * @return the user's likes, or an empty list if they have none
+   */
   List<ResourceLike> findByUserId(Long userId);
 
   // All likes on one resource
+  /**
+   * Finds all likes on a resource.
+   *
+   * @param resourceId the ID of the resource
+   * @return the resource's likes, or an empty list if it has none
+   */
   List<ResourceLike> findByResourceId(Long resourceId);
 
   // Has this user already liked this resource?
+  /**
+   * Checks whether a user has already liked a resource.
+   *
+   * @param resourceId the ID of the resource
+   * @param userId     the ID of the user
+   * @return true if the user has liked the resource, otherwise false
+   */
   boolean existsByResourceIdAndUserId(Long resourceId, Long userId);
 
   // Like count for a resource
+  /**
+   * Counts the likes on a resource.
+   *
+   * @param resourceId the ID of the resource
+   * @return the number of likes
+   */
   long countByResourceId(Long resourceId);
 
   // Unlike
+  /**
+   * Removes a user's like from a resource. Runs in its own transaction.
+   * Does nothing if the user hasn't liked the resource.
+   *
+   * @param resourceId the ID of the resource
+   * @param userId     the ID of the user
+   */
   @Transactional
   void deleteByResourceIdAndUserId(Long resourceId, Long userId);
 }

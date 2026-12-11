@@ -165,10 +165,6 @@ public class ResourceController {
             @JsonProperty("resourceId") List<Long> resourceId) {
     }
 
-    /** Body of POST /resource/{id}/like. Temporary until login is wired up. */
-    public record LikeRequest(Long userId) {
-    }
-
     /**
      * Response body for the validate-link routes.
      *
@@ -571,23 +567,6 @@ public class ResourceController {
                 .toList();
     }
 
-    /**
-     * filterByPrice
-     * Not implemented! Method stub
-     * <p>
-     * takes in specified price, finds the set of resources
-     * in that price category, and returns list of resource
-     * id's
-     * 
-     * @param price the price category of the resources to find
-     * @return list of resource id's
-     * 
-     */
-    @GetMapping("/price/{price}")
-    public ResponseEntity<String> filterByPrice(int price) {
-        return ResponseEntity.status(HttpStatus.OK).body("");
-    }
-
     // GET /resource/tags/{tagName} -> [1, 4, 9] : IDs of every resource with that
     // tag ([] if none)
     /**
@@ -661,12 +640,6 @@ public class ResourceController {
 
         return fin;
     }
-
-    /**
-     * .stream().distinct().filter(fin::contains).toList()
-     * Adds the resource to the user's history, or moves it to the top if it's
-     * already there.
-     */
 
     // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
     // count, 404 if no such resource
