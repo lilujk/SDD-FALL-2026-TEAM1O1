@@ -6,8 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import jakarta.transaction.Transactional;
-
 /**
  * The `resources` table, plus its join tables via SQL queries:
  * `likes`, `taggings` / `warnings` / `medium` (labels, all pointing at

@@ -2,11 +2,9 @@ package com.team1O1.api.Resource;
 
 import com.team1O1.api.Tag.*;
 import com.team1O1.api.Folder.FolderRepository;
-import com.team1O1.api.Folder.Folder;
 import com.team1O1.api.Folder.FolderController.FolderList;
 import com.team1O1.api.Folder.FolderController.FolderViewLimited;
 import com.team1O1.api.History.*;
-import com.team1O1.api.Resource.ResourceController.ValidateLinkBody;
 
 // import static org.junit.jupiter.api.DynamicTest.stream;
 
@@ -17,7 +15,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -29,10 +26,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team1O1.api.ResourceLikes.ResourceLike;
 import com.team1O1.api.ResourceLikes.ResourceLikeRepository;
@@ -44,8 +39,6 @@ import com.team1O1.api.User.User;
 import com.team1O1.api.User.UserRepository;
 
 import jakarta.transaction.Transactional;
-
-import com.team1O1.api.User.UserController.UserView;
 
 /*
 Routes:
