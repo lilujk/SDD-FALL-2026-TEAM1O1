@@ -5,7 +5,7 @@ export type FormCheckboxInputProps = {
 }
 
 /* This component was created to be used for consistent 
-   styling of checkboxes across the site, where necessary 
+ * styling of checkboxes across the site, where necessary 
  */
 export default function FormCheckboxInput({ name }: FormCheckboxInputProps) {
   return (

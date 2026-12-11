@@ -26,6 +26,12 @@ export default function AddResource() {
   const [selectedMedium, setSelectedMedium] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
 
+  /*
+   * Mappings are included below for price, medium, and warnings.
+   * They are used in the post request, as the database stores 
+   * these tags as numbers rather than as strings
+   */
+
   const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
   const priceAccess: Record<string, number> = {
     "Free": 0,
@@ -60,6 +66,7 @@ export default function AddResource() {
 
   const [warningTags, setWarningTags] = useState<string[]>([]);
 
+  // Helper function for adding a warning tag to the list of selected tags
   const addWarningTag = () => {
     const tag = toTitleCase(warningInput);
     if (!tag) return;
@@ -70,6 +77,7 @@ export default function AddResource() {
     setWarningInput("");
   };
 
+  // Helper function for visually "selecting" a warning tag upon click
   function toggleWarningTag(warning: string) {
   setWarningTags((current) =>
     current.includes(warning)
@@ -80,6 +88,7 @@ export default function AddResource() {
   
   const [topicalTags, setTopicalTags] = useState<string[]>([]);
 
+  // Helper function for adding a topical tag to the list of selected tags
   const addTopicalTag = () => {
     const tag = toTitleCase(topicalInput);
     if (!tag) return;

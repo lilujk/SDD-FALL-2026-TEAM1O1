@@ -12,7 +12,9 @@ type UserFolder = {
   folderNumber: number;
 };
 
-export default function Account() {
+// The central page for all of a users saved resources - displays active folders
+// User will select one to see its corresponding saved resources
+export default function SavedResources() {
   const router = useRouter();
 
   const [error, setError] = useState("");
@@ -31,6 +33,7 @@ export default function Account() {
     }
   };
 
+  // On page load, verify the user is signed in, and fetch their folders
   useEffect(() => {
     let cancelled = false;
 
@@ -71,22 +74,6 @@ export default function Account() {
 
   }, [router]);
 
-  const handleLogout = async(e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-
-    try {
-      await postLogout();
-      router.replace("/home");
-    } catch {
-      setError("We couldn't log you out. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-
-  }
-
   if (checkingSession) return null;
 
   return (
@@ -94,6 +81,7 @@ export default function Account() {
       <AccountNavBar />
       <div className="ml-3">
         <div className="ml-5 mb-5 border border-black w-225 h-auto">
+            {/* Resource history is a special type of folder - this one has a hardcoded link */}
             <a className="flex flex-row gap-5 items-center mb-5 border-1 border-black border-solid m-5 p-5" href="./resource-history">
                <img src="/history.png" className="h-8 w-8 object-contain"></img>
                <p className="text-black">Resource History</p>

@@ -117,6 +117,7 @@ export default function IndividualResource() {
 
   const defaultFolder = folders.find((folder) => folder.folderNumber === 0);
 
+  // function responsible for opening the folders list and setting up the save buttons
   async function handleOpenSaveMenu() {
     if (saveMenuOpen) {
       setSaveMenuOpen(false);
@@ -175,6 +176,7 @@ export default function IndividualResource() {
     }
   }
 
+  // function responsible for handling changes in the save status of folders for a resource
   async function handleFolderCheckboxChange(
     folderNumber: number,
     checked: boolean

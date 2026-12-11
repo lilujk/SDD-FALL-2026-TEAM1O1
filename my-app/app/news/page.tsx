@@ -2,7 +2,8 @@ import Image from 'next/image';
 import landingbackground from '../../public/holographic-rainbow2.jpg'
 import NewsArticle from '@/components/NewsArticle';
 
-
+// The news page is another static page on the site
+// It simply displays some selected articles of recent art events for users to explore, if interested
 export default function News() {
   return (
     <div>

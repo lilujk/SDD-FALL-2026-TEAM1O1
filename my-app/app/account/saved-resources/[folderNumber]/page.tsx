@@ -24,6 +24,7 @@ type Resource = {
   displayTags?: ResourceTagProps[];
 };
 
+// Displays the resources saved into a particular folder so the user can revisit them
 export default function FolderContents() {
   const router = useRouter();
 
@@ -73,6 +74,7 @@ export default function FolderContents() {
          folderNumberValue
          );
 
+         // The list of all resources that were fetched as being part of this folder
          const loadedResources = await Promise.all(
          (folder.contents as number[]).map(async (resourceId) => {
             try {
@@ -99,6 +101,7 @@ export default function FolderContents() {
          if (!cancelled) {
          setFolderTitle(folder.title);
          setResources(
+            // Making sure that there are no nulls
             loadedResources.filter(
                (resource): resource is Resource => resource !== null
             )
@@ -120,6 +123,7 @@ export default function FolderContents() {
    };
    }, [folderNumber, router, refreshFolder]);
 
+   // Responsible for unsaving a resource, if the unsave button (to the right of it) is clicked
    async function handleUnsave(resourceId: number | string) {
       if (!currentUserId || removingResourceId !== null) return;
 

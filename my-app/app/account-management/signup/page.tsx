@@ -6,6 +6,8 @@ import Link from "next/link";
 import { postUser } from "../../lib/api.js";
 import ErrorBanner from "@/components/ErrorBanner";
 
+// Standard account login - requires the user to come up with a 
+// username, email, and password. The user must also confirm their password.
 export default function Signup() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -19,6 +21,7 @@ export default function Signup() {
   event.preventDefault();
   setError("");
 
+  // Regex used to compare against and check password validity
   const passwordMeetsRequirements =
     password.length >= 8 &&
     /[0-9]/.test(password) &&

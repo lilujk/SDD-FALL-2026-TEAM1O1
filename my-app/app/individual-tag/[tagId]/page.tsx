@@ -25,13 +25,18 @@ type Resource = {
 
 const toTitleCase = (text: string) => text.trim().toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-
+// This page fetches all of the resources that belong to a specific tag, and displays them
 export default function IndividualTag() {
     const { tagId } = useParams<{ tagId: string }>();
     const [tagName, setTagName] = useState("");
     const [resources, setResources] = useState<Resource[]>([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
+    /* 
+     * On page load, get the tag name from its tag id, and use the
+     * tag name to fetch all of the resources that belong to that tag
+     */
 
     useEffect(() => {
         let cancelled = false;

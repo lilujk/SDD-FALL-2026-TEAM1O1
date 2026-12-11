@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 
-/* This component is used for the Account pages
+/* 
+ * This component is used for the Account pages
  * It includes all Account functions and options for a signed in user
  */
 export default function AccountNavBar() {
