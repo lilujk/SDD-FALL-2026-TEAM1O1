@@ -1,15 +1,38 @@
 package com.team1O1.api.Comment;
 
-
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+/**
+ * Repository for Comment entities.
+ * Spring Data JPA builds the query methods from their names.
+ */
 @Repository
 public interface CommentRepository extends JpaRepository<Comment, Integer> {
+    /**
+     * Finds all comments on a resource.
+     *
+     * @param resourceId the ID of the resource
+     * @return the resource's comments, or an empty list if it has none
+     */
     List<Comment> findByResourceId(Long resourceId);
+
+    /**
+     * Finds all comments written by a user.
+     *
+     * @param userId the ID of the user
+     * @return the user's comments, or an empty list if they have none
+     */
     List<Comment> findByUserId(Long userId);
+
+    /**
+     * Finds all comments written by a user.
+     *
+     * @param userId the ID of the user
+     * @return the user's comments, or an empty list if they have none
+     */
     List<Comment> findByParentId(Long parentId);
 
 }

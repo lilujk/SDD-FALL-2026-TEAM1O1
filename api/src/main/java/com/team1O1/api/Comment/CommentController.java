@@ -12,10 +12,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team1O1.api.CommentLikes.CommentLikeRepository;
 import com.team1O1.api.CommentLikes.CommentLike;
 
-/*
-Routes:
-
-
+/**
+ * REST controller for comments on a resource and likes on those comments.
+ * All routes are under {@code /resource/{resourceId}/comment}.
  */
 @RestController
 @RequestMapping("/resource")
