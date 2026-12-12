@@ -27,6 +27,8 @@ POST     /user/{uid}/folder
 @RequestMapping("/user")
 public class FolderController {
     // ===================== Repositories =====================
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private FolderRepository folderRepository;
     @Autowired
