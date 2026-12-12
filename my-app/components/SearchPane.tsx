@@ -5,14 +5,8 @@ import FormCheckboxInput from "./FormCheckbox";
 // Preset tag groupings and options for users to select in the search pane.
 const checkboxGroups = [
   { label: "Include Price(s):", options: ["Free", "Freemium", "Premium"] },
-  {
-    label: "Include Content Type(s):",
-    options: ["Webpage", "Application", "Video", "Book"],
-  },
-  {
-    label: "Avoid Warning(s):",
-    options: ["Nudity", "NSFW", "Blood/Gore", "Epilepsy"],
-  },
+  { label: "Include Content Type(s):",  options: ["Webpage", "Application", "Video", "Book"] },
+  { label: "Avoid Warning(s):", options: ["Nudity", "NSFW", "Blood/Gore", "Epilepsy"] },
 ];
 
 // Creates a reusable search pane for use on the search pages and search results page for refining searches further. 
