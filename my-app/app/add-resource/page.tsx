@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import ResourceTag from "@/components/ResourceTag";
 
 import { useRouter } from "next/navigation";
 import { getSession, postResource } from "../lib/api.js";
@@ -16,12 +16,9 @@ export default function AddResource() {
   const [title, setTitle] = useState("");
   const [link, setLink] = useState("");
   const [description, setDescription] = useState("");
-  const [mediumInput, setMediumInput] = useState("");
-  const [warningInput, setWarningInput] = useState("");
   const [topicalInput, setTopicalInput] = useState("");
   const [certified, setCertified] = useState(false);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [selectedPrice, setSelectedPrice] = useState("");
   const [selectedMedium, setSelectedMedium] = useState("");
   const [checkingSession, setCheckingSession] = useState(true);
@@ -62,17 +59,6 @@ export default function AddResource() {
   }
 
   const [warningTags, setWarningTags] = useState<string[]>([]);
-
-  // Helper function for adding a warning tag to the list of selected tags.
-  const addWarningTag = () => {
-    const tag = toTitleCase(warningInput);
-    if (!tag) return;
-
-    setWarningTags((currentTags) =>
-      currentTags.includes(tag) ? currentTags : [...currentTags, tag]
-    );
-    setWarningInput("");
-  };
 
   // Helper function for visually "selecting" a warning tag upon click.
   function toggleWarningTag(warning: string) {
@@ -152,7 +138,6 @@ export default function AddResource() {
     return;
   }
 
-  setLoading(true);
   try {
     const { data: session } = await getSession();
 
@@ -179,14 +164,12 @@ export default function AddResource() {
     router.push("/explore");
   } catch {
     setError("We couldn't submit your resource. Please ensure all fields are filled and try again.");
-  } finally {
-    setLoading(false);
   }
 };
 
   return (
     <div className="flex justify-center">
-      {/* Add Resource Form */}
+      {/* Add Resource Form. */}
       <div className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8">
         <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
           Add Resource
@@ -226,7 +209,7 @@ export default function AddResource() {
             </p>
           </div>
 
-          {/* The following are selections for the user to specify any related tags for the resource */}
+          {/* The following are selections for the user to specify any related tags for the resource. */}
 
           <div className="m-2 mt-0 mb-5 px-2">
             <p>Select Pricing Tag</p>
@@ -324,7 +307,7 @@ export default function AddResource() {
             </div>
           </div>
 
-          {/* AI Certification checkbox; user must agree to this statement to share their resource */}
+          {/* AI Certification checkbox; user must agree to this statement to share their resource. */}
 
           <div className="flex flex-row m-2 mb-5 px-2 gap-2">
             <input name="I certify statement" type="checkbox" onChange={(event) => setCertified(event.target.checked)}></input>

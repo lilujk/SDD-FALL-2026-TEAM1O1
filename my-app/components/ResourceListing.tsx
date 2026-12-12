@@ -11,15 +11,15 @@ type ResourceListingProps = {
 };
 
 // This is the display for each individual resource card used in all lists of resources across the site, including:
-//  - Explore
-//  - Saved Resources
-//  - Your Resources
-//  - Resource History
+//  - Explore.
+//  - Saved Resources.
+//  - Your Resources.
+//  - Resource History.
 //  
 // The resource card consists of a concise set of info about the resource:
-//  - Resource Name
-//  - Resource Tags
-//  - Resource Description 
+//  - Resource Name.
+//  - Resource Tags.
+//  - Resource Description.
 export default function ResourceListing({title, description, tags, link}: ResourceListingProps) {
 
 const croppedDescription = description.length > 250 ? `${description.slice(0, 247)}...` : description;

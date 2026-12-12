@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState, type FormEvent} from "react";
+import { useEffect, useState} from "react";
 import { useRouter } from "next/navigation";
-import { postLogout, getSession, getUser, getUserFolders } from "../../lib/api.js";
+import { getSession, getUser, getUserFolders } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 
 import ErrorBanner from "@/components/ErrorBanner";
@@ -18,7 +18,6 @@ export default function SavedResources() {
   const router = useRouter();
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   
   const [folders, setFolders] = useState<UserFolder[]>([]);
@@ -81,7 +80,7 @@ export default function SavedResources() {
       <AccountNavBar />
       <div className="ml-3">
         <div className="ml-5 mb-5 border border-black w-225 h-auto">
-            {/* Resource history is a special type of folder - this one has a hardcoded link */}
+            {/* Resource history is a special type of folder - this one has a hardcoded link. */}
             <a className="flex flex-row gap-5 items-center mb-5 border-1 border-black border-solid m-5 p-5" href="./resource-history">
                <img src="/history.png" className="h-8 w-8 object-contain"></img>
                <p className="text-black">Resource History</p>

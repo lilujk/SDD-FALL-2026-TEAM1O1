@@ -1,14 +1,10 @@
 "use client";
-import { FormEvent, useEffect, useMemo, useState } from "react";
-import SearchPane from "@/components/SearchPane";
+import { FormEvent, useEffect, useState } from "react";
 import ResourceListing from "@/components/ResourceListing";
-import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
-import Link from 'next/link';
+import { type ResourceTagProps } from "@/components/ResourceTag";
 
 import {getResourceSearch, getResource, getSearchResources}  from "../lib/api.js";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
-import FormCheckboxInput from "@/components/FormCheckbox.js";
-import { PassThrough } from "stream";
 import ErrorBanner from "@/components/ErrorBanner";
 
 type Resource = {
@@ -28,34 +24,14 @@ type Resource = {
 
 type Id = number | string;
 
-const mediumNameById: Record<number, string> = {
-  0: "Video",
-  1: "Book",
-  2: "Web Tool",
-  3: "Application",
-  4: "Article",
-  5: "Reference",
-  6: "Blog",
-  7: "Course",
-  8: "Podcast",
-  9: "Game",
-  10: "Image",
-  11: "Forum",
-};
-
-function isNotFound(err: any) {
-  return err?.response?.status === 404 || err?.status === 404;
-}
-
 // This page sets up the heart of the site; this is where users will be able to search for resources
 // that fit what they are looking to learn more about. Users will be able to do a simple search or
 // an advanced search which allows the user to search by title, author, tags, warnings, and more.
-export default function Explore({}) {
+export default function Explore() {
   const [tagNamesQ, setTagNamesQ] = useState("");
   const [authorQ, setAuthorQ] = useState("");
   const [titleQ, setTitleQ] = useState("");
   const [generalSearchQ, setGeneralSearchQ] = useState("");
-  const [resourceIds, setResourceIds] = useState([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -162,7 +138,6 @@ export default function Explore({}) {
     } catch (err) {
       console.error(err);
       setError("Something went wrong while searching. Please try again.");
-      setResourceIds([]);
     } finally {
       setSearched(true);
       setLoading(false);
@@ -171,7 +146,7 @@ export default function Explore({}) {
 
   return (
     <div className="flex flex-col items-end">
-      {/* Simple search bar */}
+      {/* Simple search bar. */}
       <div className="flex flex-col m-2 mt-5">
       <form onSubmit={handleSearch} className="relative">
         <input
@@ -197,16 +172,13 @@ export default function Explore({}) {
       </form>
     </div>
 
-      {/* Advanced search bar */}
+      {/* Advanced search bar. */}
       <div className="flex w-full flex-row items-start gap-5">
         <div className="ml-5 mt-2 shrink-0">
           <form
             onSubmit={handleSearch}
             className="flex min-w-75 flex-col overflow-hidden rounded-xl border border-gray-300 text-black mb-10"
           >
-            {/* <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
-              Advanced Search
-            </h1> */}
 
             <div>
               <div className="flex flex-col m-2">
@@ -264,9 +236,8 @@ export default function Explore({}) {
             <p className="text-black">No resources found.</p>
           )}
 
-          {/* Displays the search results that were matched using resource listing cards */}
+          {/* Displays the search results that were matched using resource listing cards. */}
           {resources.map((resource) => {
-            const mediumName = resource.medium == null ? "" : mediumNameById[resource.medium] ?? "";
             const tags = resource.displayTags ?? [];
 
             return (

@@ -4,16 +4,13 @@ import { useState, useEffect } from "react";
 import { type FormEvent } from "react";
 import { getSession, getResource, patchResource } from "../../../../lib/api.js";
 
-import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import ResourceTag from "@/components/ResourceTag";
 import { useParams, useRouter } from "next/navigation";
 
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 import ErrorBanner from "@/components/ErrorBanner";
 
-type ResourceTagData = Pick<ResourceTagProps, "name" | "type">;
-
-const priceOptions = ["Free", "Free with Registration", "Freemium", "Premium"];
 const priceAccess: Record<string, number> = {
   Free: 0,
   "Free with Registration": 1,
@@ -47,10 +44,8 @@ export default function EditResource() {
   const [warningTags, setWarningTags] = useState<string[]>([]);
   const [topicalInput, setTopicalInput] = useState("");
   const [topicalTags, setTopicalTags] = useState<string[]>([]);
-  const [certified, setCertified] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
 
   const { resourceId } = useParams<{ resourceId: string }>();
   const router = useRouter();
@@ -98,8 +93,6 @@ export default function EditResource() {
         if (!cancelled) {
           setError("We couldn't load this resource for editing. Please try again.");
         }
-      } finally {
-        if (!cancelled) setCheckingSession(false);
       }
     })();
 
@@ -164,7 +157,7 @@ function addTopicalTag() {
 
   return (
     <div className="flex justify-center">
-      {/* Display the resource editing form with inputs for the user to make changes*/}
+      {/* Display the resource editing form with inputs for the user to make changes. */}
       <div className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8">
         <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
           Edit Resource

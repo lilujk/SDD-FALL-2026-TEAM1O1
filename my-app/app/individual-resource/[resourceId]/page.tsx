@@ -13,14 +13,10 @@ import { useParams, useRouter } from "next/navigation";
 
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
-import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, getTag, getUserCommentLikeStatus } from "../../lib/api.js";
+import { getResource, getUser, getSession, getUserFolders, getResourceFolderStatus, postUserFolder, addResourceToFolder, toggleLike, getLikeCount, getUserLikeStatus, deleteResource, postComment, getComments, captureView, getCommentLikeCount, getUserCommentLikeStatus } from "../../lib/api.js";
 
 import ErrorBanner from "@/components/ErrorBanner";
 
-type ResourceTagData = Pick<
-  ResourceTagProps,
-  "name" | "type" | "id" | "isReal"
->;
 
 type Review = {
   commentId: number;
@@ -36,43 +32,62 @@ type SavedFolder = {
   folderNumber: number;
 };
 
-const accessToPrice: Record<number, string> = {
-  0: "Free",
-  1: "Free with Registration",
-  2: "Freemium",
-  3: "Premium",
+// Helper function; used to verify that the user is signed in throughout various actions on the page.
+const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
+  try {
+    const { data } = await getSession();
+    return { session: data.session === true, userId: data.userId };
+  } catch {
+    return { session: false };
+  }
 };
 
- const mediumMappings: Record<string, number> = {
-      "Video": 0,
-      "Book": 1,
-      "Web Tool": 2,
-      "Application": 3,
-      "Article": 4,
-      "Reference": 5,
-      "Blog": 6,
-      "Course": 7,
-      "Podcast": 8,
-      "Game": 9,
-      "Image": 10,
-      "Forum": 11,
-  };
+// Fetches the comments for a resource, including author names and like data. Sets no state.
+const fetchComments = async (resourceId: string): Promise<Review[]> => {
+  const { data } = await getComments(resourceId);
+  const rows = data.commentId ?? [];
 
-const mediumNameById = Object.fromEntries(
-  Object.entries(mediumMappings).map(([name, id]) => [id, name])
-) as Record<number, string>;
+  const { session, userId } = await checkSession();
+
+  return Promise.all(
+    rows.map(async (row: {
+      id: number;
+      userId: number;
+      commentContent: string;
+    }) => {
+      const [{ data: user }, { data: likecount }] = await Promise.all([
+        getUser(row.userId),
+        getCommentLikeCount(resourceId, row.id),
+      ]);
+
+      const isLiked =
+        session && userId
+          ? await getUserCommentLikeStatus(resourceId, row.id, userId)
+              .then(({ data }) => data)
+          : false;
+
+      return {
+        commentId: row.id,
+        author: user.username,
+        comment: row.commentContent,
+        likecount,
+        isLiked,
+      };
+    })
+  );
+};
 
 // This page creates the structure for individual resource pages across the site.
 // Each page follows this same layout, but contains details specific to that resource.
 // The following details are displayed on the page for each resource:
-//   - Resource name
-//   - Description
-//   - Author
-//   - Link
-//   - Like count
-//   - Relevant tags
-//   - Comments
-//   
+//   - Resource name.
+//   - Description.
+//   - Author.
+//   - Link.
+//   - Like count.
+//   - Relevant tags.
+//   - Comments.
+//
 // In addition to this, users are capable of liking resources, saving resources, and commenting on resources.
 export default function IndividualResource() {
   const { resourceId } = useParams<{ resourceId: string }>();
@@ -83,14 +98,11 @@ export default function IndividualResource() {
   const [description, setDescription] = useState("");
   const [author, setAuthor] = useState("");
   const [link, setLink] = useState("");
-  const [thumbnail, setThumbnail] = useState("");
   const [displayTags, setDisplayTags] = useState<ResourceTagProps[]>([]);
   const [likes, setLikes] = useState(0);
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
-
   const [isSaved, setIsSaved] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -98,7 +110,7 @@ export default function IndividualResource() {
 
   // This is used for the comment-writing modal - keeping track of whether it is currently on screen or not.
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  
+
   // Used for comments display.
   const [visibleComments, setVisibleComments] = useState<Review[]>([]);
   const [reviewCount, setReviewCount] = useState(0);
@@ -127,7 +139,6 @@ export default function IndividualResource() {
     setFolders([]);
     setNewFolderTitle("");
     setCreateFolderOpen(false);
-    
 
     try {
       const { session, userId } = await checkSession();
@@ -139,7 +150,6 @@ export default function IndividualResource() {
       setSaveUserId(userId);
       setSaveMenuOpen(true);
       setCreateFolderOpen(false);
-      
 
       const [{ data: statusData }, { data: folderData }] = await Promise.all([
         getResourceFolderStatus(userId, resourceId),
@@ -147,9 +157,9 @@ export default function IndividualResource() {
       ]);
 
       const userFolders: SavedFolder[] = folderData.folders;
-      const defaultFolder = userFolders.find((folder) => folder.folderNumber === 0);
+      const userDefaultFolder = userFolders.find((folder) => folder.folderNumber === 0);
 
-      if (!defaultFolder) {
+      if (!userDefaultFolder) {
         throw new Error("Could not find your Saved Resources folder.");
       }
 
@@ -158,8 +168,8 @@ export default function IndividualResource() {
       );
 
       if (!hasInitializedSaveMenu && savedNumbers.length === 0) {
-        await addResourceToFolder(userId, defaultFolder.folderNumber, resourceId);
-        savedNumbers.push(defaultFolder.folderNumber);
+        await addResourceToFolder(userId, userDefaultFolder.folderNumber, resourceId);
+        savedNumbers.push(userDefaultFolder.folderNumber);
       }
 
       setHasInitializedSaveMenu(true);
@@ -193,25 +203,24 @@ export default function IndividualResource() {
 
       setSavedFolderNumbers(updatedNumbers);
       setIsSaved(updatedNumbers.length > 0);
-    }  catch {
+    } catch {
       setSaveError("We couldn't update this folder. Please try again.");
     } finally {
       setSaveBusy(false);
     }
   }
 
+  // Function responsible for creating a new folder and refreshing the folder list.
   async function handleCreateFolder() {
-    const title = newFolderTitle.trim();
-    if (!saveUserId || !title || saveBusy) return;
+    const folderTitle = newFolderTitle.trim();
+    if (!saveUserId || !folderTitle || saveBusy) return;
 
     setSaveBusy(true);
     setSaveError("");
 
     try {
-      const previousFolderIds = new Set(folders.map((folder) => folder.folderNumber));
-
       await postUserFolder(saveUserId, {
-        title,
+        title: folderTitle,
         userId: Number(saveUserId),
         description: "",
         number: 0,
@@ -224,10 +233,6 @@ export default function IndividualResource() {
       const updatedFolders: SavedFolder[] = data.folders;
       setFolders(updatedFolders);
 
-      const createdFolder = updatedFolders.find(
-        (folder) => folder.title === title && !previousFolderIds.has(folder.folderNumber)
-      );
-
       setCreateFolderOpen(false);
     } catch {
       setSaveError("Could not create the folder or refresh the folder list. Please try again.");
@@ -236,40 +241,9 @@ export default function IndividualResource() {
     }
   }
 
-  // This function is used to pull comments that belong to this particular resource and display them.
+  // Reloads the comments; used after the user posts a new comment.
   const loadComments = useCallback(async () => {
-    const { data } = await getComments(resourceId);
-    const rows = data.commentId ?? [];
-
-    const { session, userId } = await checkSession();
-
-    const loaded = await Promise.all(
-      rows.map(async (row: {
-        id: number;
-        userId: number;
-        commentContent: string;
-      }) => {
-        const [{ data: user }, { data: likecount }] = await Promise.all([
-          getUser(row.userId),
-          getCommentLikeCount(resourceId, row.id),
-        ]);
-
-        const isLiked =
-          session && userId
-            ? await getUserCommentLikeStatus(resourceId, row.id, userId)
-                .then(({ data }) => data)
-            : false;
-
-        return {
-          commentId: row.id,
-          author: user.username,
-          comment: row.commentContent,
-          likecount,
-          isLiked,
-        };
-      })
-    );
-
+    const loaded = await fetchComments(resourceId);
     setVisibleComments(loaded);
     setReviewCount(loaded.length);
   }, [resourceId]);
@@ -300,22 +274,27 @@ export default function IndividualResource() {
     }
   }
 
-  // Helper function; used to verify that the user is signed in throughout various actions on the page.
-  const checkSession = async (): Promise<{ session: boolean; userId?: string }> => {
-    try {
-      const { data } = await getSession();
-      return { session: data.session === true, userId: data.userId };
-    } catch {
-      return { session: false };
-    }
-  };
-
   // Loads comments upon page render.
   useEffect(() => {
-    loadComments().catch(() => {
-      setError("We couldn't load comments for this resource. Please try again.");
-    });
-  }, [loadComments]);
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const loaded = await fetchComments(resourceId);
+        if (cancelled) return;
+        setVisibleComments(loaded);
+        setReviewCount(loaded.length);
+      } catch {
+        if (!cancelled) {
+          setError("We couldn't load comments for this resource. Please try again.");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [resourceId]);
 
   // Obtains and loads resource details upon page render.
   useEffect(() => {
@@ -351,14 +330,11 @@ export default function IndividualResource() {
         setDescription(resource.description);
         setAuthor(user.username);
         setLink(resource.link);
-        setThumbnail(resource.thumbnail);
-        
+
         const resolvedTags = await getResourceDisplayTags(resource);
 
         if (cancelled) return;
         setDisplayTags(resolvedTags);
-        
-        setTitle(resource.title);
 
         try {
           const { session, userId } = await checkSession();
@@ -384,15 +360,12 @@ export default function IndividualResource() {
       } catch {
         if (cancelled) return;
         setError("We couldn't load this resource. Please refresh the page and try again.");
-      } finally {
-        if (!cancelled) setCheckingSession(false);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-
   }, [resourceId]);
 
   // This handler is called whenever the user clicks on the thumbs up button to toggle like/unlike.
@@ -425,45 +398,45 @@ export default function IndividualResource() {
     }
   };
 
-// This allows a user to delete this resource.
-const handleDelete = async () => {
-  setError("");
-  setLoading(true);
+  // This allows a user to delete this resource.
+  const handleDelete = async () => {
+    setError("");
+    setLoading(true);
 
-  try {
+    try {
+      const { session } = await checkSession();
+
+      // User must be signed in to perform a delete.
+      if (!session) {
+        router.push("/account-management/login");
+        return;
+      }
+
+      // Perform the delete and then redirect the user to the search page afterward.
+      await deleteResource(resourceId);
+      router.replace("/explore");
+    } catch {
+      setError("We couldn't delete this resource. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handles opening the comment-writing Modal.
+  const handleLeaveReview = async () => {
     const { session } = await checkSession();
 
-    // User must be signed in to perform a delete.
+    // If the user is not signed in, redirect them to log in, otherwise the modal can open to allow the user to write.
     if (!session) {
       router.push("/account-management/login");
       return;
     }
 
-    // Perform the delete and then redirect the user to the search page afterward.
-    await deleteResource(resourceId);
-    router.replace("/explore");
-  } catch {
-    setError("We couldn't delete this resource. Please try again.");
-  } finally {
-    setLoading(false);
-  }
-};
-
-// Handles opening the comment-writing Modal.
-const handleLeaveReview = async () => {
-  const { session } = await checkSession();
-
-  // If the user is not signed in, redirect them to log in, otherwise the modal can open to allow the user to write.
-  if (!session) {
-    router.push("/account-management/login");
-    return;
-  }
-
-  setReviewModalOpen(true);
-};
+    setReviewModalOpen(true);
+  };
 
   return <div className="mx-auto max-w-5xl px-4 py-6">
-  
+
   <div className="flex flex-row justify-between">
     <Link href="/explore" className="text-black py-2 px-5 border-1 border-solid rounded-sm">← Back to search</Link>
     {error && (
@@ -471,7 +444,7 @@ const handleLeaveReview = async () => {
         <ErrorBanner message={error} />
       </div>
     )}
-    {/* Delete resource button */}
+    {/* Delete resource button. */}
     {canDelete && (
       <button
         type="button"
@@ -485,11 +458,12 @@ const handleLeaveReview = async () => {
     )}
   </div>
 
+  {/* Cover image - temporarily set manually. */}
   <div className="mt-6 h-64 rounded-xl overflow-hidden bg-neutral-900">
-    <img src="/zentangle.jpg" alt="Poline" className="h-full w-full object-cover"/> {/* Cover image - temporarily set manually */}
+    <img src="/zentangle.jpg" alt="Poline" className="h-full w-full object-cover"/>
   </div>
 
-{/* Save resource (to folder) button */}
+  {/* Save resource (to folder) button. */}
   <div className="mt-4 flex items-center gap-4 text-black">
     <h1 className="text-3xl mt-2">{title}</h1>
     <div
@@ -590,7 +564,8 @@ const handleLeaveReview = async () => {
                   setNewFolderTitle("");
                   setCreateFolderOpen(true);
                 }}
-                className="mt-4 w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-left text-white cursor-pointer hover:bg-neutral-800 disabled:opacity-50"              >
+                className="mt-4 w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-left text-white cursor-pointer hover:bg-neutral-800 disabled:opacity-50"
+              >
                 + Create new folder
               </button>
             </>
@@ -658,7 +633,7 @@ const handleLeaveReview = async () => {
     </div>
   </div>
 
-  {/* Tags display */}
+  {/* Tags display. */}
   <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-[280px_minmax(0,1fr)]">
     <div className="space-y-8">
       <div>
@@ -676,7 +651,7 @@ const handleLeaveReview = async () => {
         </div>
       </div>
 
-      {/* Like count */}
+      {/* Like count. */}
       <div>
         <h2 className="text-black font-bold">RATING</h2>
         <div className="flex flex-row mt-2">
@@ -686,7 +661,7 @@ const handleLeaveReview = async () => {
             aria-label={isLiked ? "Unlike resource" : "Like resource"}
             className="shrink-0 cursor-pointer"
           >
-          <img src={isLiked ? "/like-fill.png" : "/like-empty.png"} alt="Like Resource" className="h-8 w-8 object-contain"/>
+            <img src={isLiked ? "/like-fill.png" : "/like-empty.png"} alt="Like Resource" className="h-8 w-8 object-contain"/>
           </button>
           <p className="text-black mt-1 ml-1">{likes}</p>
         </div>
@@ -712,7 +687,7 @@ const handleLeaveReview = async () => {
         </div>
       </div>
 
-      {/* Comment section */}
+      {/* Comment section. */}
       <div className="flex flex-col mb-10">
         <h2 className="text-black font-bold">WHAT PEOPLE ARE SAYING</h2>
         <div className="my-4 flex flex-row justify-between align-items">

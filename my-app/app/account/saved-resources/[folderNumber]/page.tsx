@@ -5,7 +5,6 @@ import { useRouter, useParams } from "next/navigation";
 import { getSession, getResource, getUserFolderContents, addResourceToFolder } from "../../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
-import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 import ErrorBanner from "@/components/ErrorBanner";
@@ -165,16 +164,13 @@ export default function FolderContents() {
             </div>
          )}
 
-          {/* If the user hasn't yet viewed any resources, display this message */}
+          {/* If the user hasn't yet viewed any resources, display this message. */}
           {!error && resources.length === 0 && (
-            <p className="text-black">You haven't saved any resources to this folder yet.</p>
+            <p className="text-black">You haven&apos;t saved any resources to this folder yet.</p>
           )}
 
-          {/* Display each resource in the folder */}
+          {/* Display each resource in the folder. */}
           {resources.map((resource) => {
-            const tags = resource.displayTags ?? [];
-
-            {/* Use resource listing cards to display the saved resources */}
             return (
                <div key={resource.id} className="flex items-center gap-3">
                   <div className="min-w-0 flex-1">

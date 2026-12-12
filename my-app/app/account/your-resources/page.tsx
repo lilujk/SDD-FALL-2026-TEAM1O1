@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
-import { postLogout, getSession, getResource, getUserResources, getValidatedResource, postValidatedResource} from "../../lib/api.js";
+import { getSession, getResource, getUserResources, getValidatedResource, postValidatedResource} from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
-import ResourceTag, { type ResourceTagProps } from "@/components/ResourceTag";
+import { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 import Link from 'next/link';
 
@@ -30,7 +30,6 @@ export default function YourResources() {
   const router = useRouter();
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [checkingSession, setCheckingSession] = useState(true);
   const [resources, setResources] = useState<Resource[]>([]);
   const [validatedResources, setValidatedResources] = useState<Record<string, boolean>>({});
@@ -69,7 +68,7 @@ export default function YourResources() {
          }));
          setValidating(false);
          dialogRef.current?.close();
-      } catch (err) {
+      } catch {
          setDialogError("We couldn't validate this resource link. Please try again.");
          setValidating(false);
       }
@@ -131,7 +130,7 @@ export default function YourResources() {
 
             if (!cancelled) setValidatedResources(validatedResourcesTemp);
          }
-      } catch (err) {
+      } catch {
          if (!cancelled) {
             setError("We couldn't load your shared resources. Please refresh the page and try again.");
          }

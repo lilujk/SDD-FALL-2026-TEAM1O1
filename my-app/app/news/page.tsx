@@ -15,7 +15,7 @@ export default function News() {
         />
 
         <div className="text-5xl text-black absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p>What's goin on?</p>
+          <p>What&apos;s goin on?</p>
           <h1 className="text-9xl font-londrina font-bold">Recent News</h1>
         </div>
       </div>

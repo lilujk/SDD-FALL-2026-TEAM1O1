@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type FormEvent} from "react";
 import { useRouter } from "next/navigation";
-import AccountNavBar from "@/components/AccountNavBar";
 import { getSession, getUser, updateUserProfile } from "../../lib/api.js";
 import ErrorBanner from "@/components/ErrorBanner";
 
@@ -75,7 +74,7 @@ export default function EditProfile() {
 
       try {
          // Save the user profile edits to the database.
-         const { data: user } = await updateUserProfile(userId, {
+         await updateUserProfile(userId, {
             username,
             email,
             bio,
@@ -95,7 +94,7 @@ export default function EditProfile() {
 
    return (
       <div className="flex justify-center">
-         {/* User profile editing form */}
+         {/* User profile editing form. */}
         <form className="flex w-150 flex-col overflow-hidden rounded-xl border border-gray-300 text-black my-10 mx-8" onSubmit={handleSave}>
           <h1 className="border-b border-gray-300 px-2 py-1 text-xl">
             Edit Profile

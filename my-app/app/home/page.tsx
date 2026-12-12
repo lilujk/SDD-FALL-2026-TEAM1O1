@@ -5,7 +5,7 @@ import ResourceTag from '../../components/ResourceTag';
 import Link from 'next/link';
 
 // A preset list of featured topics for new users to browse, in case they are unsure where to start. 
-const FeaturedTopicsTags = [
+const featuredTopicsTags = [
   <ResourceTag key="calligraphy" name="Calligraphy" type="topical" isReal id="3" />,
   <ResourceTag key="hues" name="Hues" type="topical" isReal id="7" />,
   <ResourceTag key="digitalart" name="Digital Art" type="topical" isReal id="11" />,
@@ -38,12 +38,12 @@ export default function Home() {
       <p className="pt-2 text-2xl text-black">Here is a list of tags that our community members decide weekly should be focused.</p>
       
       {/* The preset list of featured topics is hard coded, but can be edited above 
-          There are three rows of the featured tags, just for fun */}
+          There are three rows of the featured tags, just for fun. */}
       <div className="flex flex-row flex-wrap pt-10 items-center justify-center">
         <div className="w-1/2 overflow-hidden py-6">
           <div className="relative flex overflow-x-hidden">
             <div className="animate-marquee flex">
-              {[...FeaturedTopicsTags, ...FeaturedTopicsTags].map((tag, index) => (
+              {[...featuredTopicsTags, ...featuredTopicsTags].map((tag, index) => (
                 <div key={index} className="shrink-0 pr-4">
                   {tag}
                 </div>
@@ -56,7 +56,7 @@ export default function Home() {
         <div className="w-1/2 overflow-hidden py-6">
           <div className="relative flex overflow-x-hidden">
             <div className="animate-marquee flex">
-              {[...FeaturedTopicsTags, ...FeaturedTopicsTags].map((tag, index) => (
+              {[...featuredTopicsTags, ...featuredTopicsTags].map((tag, index) => (
                 <div key={index} className="shrink-0 pr-4">
                   {tag}
                 </div>
@@ -69,7 +69,7 @@ export default function Home() {
         <div className="w-1/2 overflow-hidden py-6">
           <div className="relative flex overflow-x-hidden">
             <div className="animate-marquee flex">
-              {[...FeaturedTopicsTags, ...FeaturedTopicsTags].map((tag, index) => (
+              {[...featuredTopicsTags, ...featuredTopicsTags].map((tag, index) => (
                 <div key={index} className="shrink-0 pr-4">
                   {tag}
                 </div>
@@ -89,12 +89,12 @@ export default function Home() {
           Recent News
         </h1>
         <p className="mt-1 border-t border-black pt-1 text-2xl italic text-black">
-          Today's headlines, hot off the press
+          Today&apos;s headlines, hot off the press
         </p>
       </Link>
     </div>
 
-    {/* Informational blurb */}
+    {/* Informational blurb. */}
     <div className="flex flex-row items-center justify-center pt-16 pr-16 pl-16 pb-20 m-10">
       <div className="w-1/2 flex flex-col items-center justify-center">
         <h1 className="text-6xl text-black">Join Us!</h1>

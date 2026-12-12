@@ -35,7 +35,7 @@ export default function SearchPane() {
           <input name="Include Tag(s)" className="border-1 border-black-300 rounded-md px-1 py-0.5"></input>
         </div>
 
-        {/* Displays checkbox categories for selecting price, medium, and warnings */}
+        {/* Displays checkbox categories for selecting price, medium, and warnings. */}
         {checkboxGroups.map(({ label, options }) => (
           <div key={label} className="px-2 py-1 mx-1">
             <p>{label}</p>
