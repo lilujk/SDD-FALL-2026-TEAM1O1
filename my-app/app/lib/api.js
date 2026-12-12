@@ -1,3 +1,6 @@
+// Design pattern - Facade: This file provides a simpler interface to the more complex axios
+// 	subsystem. To call an API endpoint, all client code needs to do is invoke one of these
+// 	methods.
 import axios from "axios";
 
 const BASE_URL = "https://1o1.nhu-code.com"

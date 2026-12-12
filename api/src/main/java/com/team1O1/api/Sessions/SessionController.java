@@ -21,6 +21,8 @@ import jakarta.servlet.http.HttpSession;
  */
 @RestController
 public class SessionController {
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private UserRepository userRepository;
 

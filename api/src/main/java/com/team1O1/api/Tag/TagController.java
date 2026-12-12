@@ -18,9 +18,10 @@ import com.team1O1.api.Taggings.TaggingsRepository;
  */
 public class TagController {
     // ========================= Repositories ===================================
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private TagRepository tagRepository;
-
     @Autowired
     private TaggingsRepository taggingsRepository;
 
