@@ -32,6 +32,8 @@ import com.team1O1.api.History.HistoryRepository;
 public class UserController {
 
     // ================ Repositories ===================
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private UserRepository userRepository;
     @Autowired

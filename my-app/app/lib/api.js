@@ -1,9 +1,6 @@
-// The façade design pattern is at use in this file. 
-// Each of these API routes uses AXIOS requests to fetch data from and send data to the database.
-// In keeping all of these implementations here, classes that call these APIs do not have to
-// worry about how to implement these routes - they simply just have to import them from here.
-// This is a much easier way to manage all of these routes.
-
+// Design pattern - Facade: This file provides a simpler interface to the more complex axios
+// 	subsystem. To call an API endpoint, all client code needs to do is invoke one of these
+// 	methods.
 import axios from "axios";
 
 const BASE_URL = "https://1o1.nhu-code.com"

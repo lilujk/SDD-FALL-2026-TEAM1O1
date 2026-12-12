@@ -20,6 +20,8 @@ import com.team1O1.api.CommentLikes.CommentLike;
 @RequestMapping("/resource")
 public class CommentController {
     // =================== Repositories ===============================
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private CommentRepository commentRepository;
     @Autowired

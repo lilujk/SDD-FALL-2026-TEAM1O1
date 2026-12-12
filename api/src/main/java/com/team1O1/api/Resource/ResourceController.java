@@ -61,6 +61,8 @@ DELETE  /resource
 public class ResourceController {
     // ========================= Repositories ===================================
     // These are tables in the database that will be called in this class
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private ResourceRepository resourceRepository;
     @Autowired
@@ -91,6 +93,8 @@ public class ResourceController {
                 r.getValidateLink(), r.getCreated());
     }
 
+	// Design pattern - Dependency Injection: Spring Boot automatically generates
+	// 	and injects each repository object via the @Autowired annotation
     @Autowired
     private TaggingsRepository taggingsRepository;
     @Autowired
