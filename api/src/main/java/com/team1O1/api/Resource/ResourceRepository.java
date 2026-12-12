@@ -28,18 +28,18 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
     Resource findById(long id);
 
     /**
-     * Finds a resource by its ID.
+     * Find all resources posted by a given user.
      *
-     * @param id the ID of the resource
-     * @return the resource, or null if none exists
+     * @param id the ID of the author
+     * @return a list of resources by the user
      */
     List<Resource> findByUserId(long id);
 
     /**
-     * Finds all resources posted by a user.
+     * Finds all resources that match a given title.
      *
-     * @param id the ID of the user
-     * @return the user's resources, or an empty list if they have none
+     * @param title the title of the resource
+     * @return a list of resources that match the title
      */
     List<Resource> findByTitle(String title);
 

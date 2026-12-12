@@ -10,12 +10,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.team1O1.api.Taggings.Tagging;
 import com.team1O1.api.Taggings.TaggingsRepository;
 
-@RestController
 // @RequestMapping("/tag")
 /**
  * REST controller for creating tags, tagging resources and looking up tags.
  * All routes are under {@code /tag}.
  */
+@RestController
 public class TagController {
     // ========================= Repositories ===================================
 	// Design pattern - Dependency Injection: Spring Boot automatically generates

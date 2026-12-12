@@ -38,10 +38,10 @@ public interface TagRepository extends JpaRepository<Tag, Integer> {
 
     // Find all tags with a specific parent ID
     /**
-     * Checks whether a tag with the given name exists.
+     * Finds all tags that have a parent with the given ID
      *
-     * @param name the tag name to check
-     * @return true if a tag has that name, otherwise false
+     * @param parent the ID of the parent tag
+     * @return a list of all tags that have the given tag as a parent
      */
     List<Tag> findByParent(Long parent);
 
