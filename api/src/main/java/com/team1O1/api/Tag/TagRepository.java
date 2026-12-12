@@ -8,6 +8,9 @@ import org.springframework.stereotype.Repository;
 // Design pattern - Facade: This repository class provides a simplified interface to interact with
 //	our database. Client code does not need to construct whole database queries and can instead use
 //	one of these methods.
+// Design pattern - Singleton: Spring Data JPA initializes one instance of this repository class to
+//	interact with our database. All classes that use an instance of this will be using the same
+//	reference in memory.
 /**
  * Repository for {@link Tag} entities.
  * Spring Data JPA builds the query methods from their names.
