@@ -6,7 +6,7 @@ import { getSession, getResource, getUserFolderContents, addResourceToFolder } f
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
-
+import { type ResourceTagProps } from "@/components/ResourceTag";
 import ErrorBanner from "@/components/ErrorBanner";
 
 type Resource = {

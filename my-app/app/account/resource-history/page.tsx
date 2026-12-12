@@ -9,6 +9,7 @@ import {
 } from "../../lib/api.js";
 import AccountNavBar from "@/components/AccountNavBar";
 import ResourceListing from "@/components/ResourceListing";
+import { type ResourceTagProps } from "@/components/ResourceTag";
 import { getResourceDisplayTags } from "@/app/lib/resourceTags";
 
 import ErrorBanner from "@/components/ErrorBanner";
@@ -141,11 +142,12 @@ export default function ResourceHistory() {
 
           {/* If the user hasn't yet viewed any resources, display this message. */}
           {!error && resources.length === 0 && (
-            <p className="text-black">You haven&apos;t viewed any resources yet.</p>
+            <p className="text-black">You haven&apos;`t viewed any resources yet.</p>
           )}
 
           {/* Display each resource from the viewing history - they should be ordered most recent to least. */}
           {resources.map((resource) => {
+            
             return (
               <div key={`${resource.id}-${resource.viewed}`}>
                 <p className="text-sm text-gray-600 mb-1">
