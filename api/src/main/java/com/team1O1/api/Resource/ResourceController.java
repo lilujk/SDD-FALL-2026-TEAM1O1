@@ -205,12 +205,7 @@ public class ResourceController {
     // array of ids
     // ResourceList
     /**
-     * getAllResourceIds
-     * <p>
-     * takes in specific resource id, gets and returns list of resource ids for
-     * every resource
-     * 
-     * 
+     * Returns a list of all resource IDs.
      * 
      * @return list of resource ids
      * 
@@ -225,15 +220,12 @@ public class ResourceController {
     // GET /resource/{resourceId}/validate-link -> 200 { "validateLink": false } |
     // 404
     /**
-     * getValidateLink
-     * <p>
-     * takes in specific resource id, gets value of whether or not this resource
-     * link has been manually validated by user, returns status 200 -ok &
-     * validateLinkBody containing validation value
-     * 
+     * Checks whether or not this resource link has been manually validated by user.
+     * <p>On success, sends status 200 (OK) and a {@link ValidateLinkBody} containing the validation value to the client.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
      * @param resourceId the id of the resource
-     * @return validateLinkBody & status 200 - ok
+     * @return a {@link ResponseEntity} with details on whether this resource has been validated, if it exists
      * 
      */
     @GetMapping("/{resourceId}/validate-link")
@@ -246,14 +238,12 @@ public class ResourceController {
     // POST /resource/{resourceId}/validate-link/toggle -> 200 { "validateLink":
     // true/false } | 404 (false by default)
     /**
-     * toggleValidateLink
-     * <p>
-     * takes in specific resource id, toggles value of whether or not this resource
-     * link has been manually validated by user, returns status 200 -ok
-     * 
+     * Toggles the value of whether or not this resource link has been manually validated by user.
+	 * <p>On success, sends status 200 (OK) and a {@link ValidateLinkBody} containing the validation value to the client.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
      * @param resourceId the id of the resource
-     * @return status 200 - ok
+     * @return a {@link ResponseEntity} with details on whether this resource is now validated, if it exists
      * 
      */
     @PostMapping("/{resourceId}/validate-link/toggle")
@@ -270,17 +260,11 @@ public class ResourceController {
 
     // helper function to save views
     /**
-     * captureView
-     * <p>
      * Records that a user viewed a resource, or updates the view time if they've
      * viewed it before.
-     * takes in specific user id and resource id, adds this view to resource
-     * history, void return
      * 
-     * 
-     * @param userId     the id of the user
-     * @param resourceId resourceId of the resource to capture view for
-     * 
+     * @param userId     the id of the user who viewed the resource
+     * @param resourceId the id of the resource that was viewed
      * 
      */
     @PostMapping(path = "/{resourceId}/viewed/{userId}")
@@ -293,13 +277,12 @@ public class ResourceController {
 
     // find by id ****OLD
     /**
-     * getResource
-     * <p>
-     * takes in specific resource id of resource and gets this resource
-     * 
+     * Retrieves a resource from the database.
+     * <p>On success, sends status 200 (OK) and a {@link ResponseEntity} containing the resource data.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
      * @param id the id of the resource
-     * @return status 200 - ok or not found
+     * @return a {@link ResponseEntity} with details on this resource, if it exists
      * 
      */
     @GetMapping(path = "/{id}")
@@ -410,15 +393,12 @@ public class ResourceController {
     }
 
     /**
-     * postResource
-     * <p>
-     * takes in specific JSON body Resource of the resource to
-     * save, adds this resource
+     * Creates and stores a new resource in the database and returns its ID.
+     * <p>On success, sends status 201 (Created) and the new resource's ID to the client.</p>
+     * <p>If the user provides incorrectly formatted data, sends status 400 (Bad Request) to the client.</p>
      * 
-     * 
-     * @param resource JSON Resource body of the resource to save
-     * @return status 201 Created with the new resource's ID, or 400 if a required
-     *         field is missing or invalid
+     * @param req a request body with data about the resource
+     * @return a {@link ResponseEntity} with the new resource's ID, if created
      * 
      */
     // import org.springframework.transaction.annotation.Transactional;
@@ -458,15 +438,14 @@ public class ResourceController {
     // PATCH /resource/{id} -> 200 with the updated resource, 404 if it doesn't
     // exist
     /**
-     * updateResource
-     * <p>
-     * takes in specified resource id & JSON ResourcePatch patch and updates the
-     * specified resource with the changed data, returns 200 with the updated
-     * resource, 404 if it doesn't exist
+     * Updates an existing resource in the database.
+     * <p>On success, sends status 200 (OK) and the modified resource data to the client.</p>
+     * <p>If the user provides incorrectly formatted data, sends status 400 (Bad Request) to the client.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
      * @param id    the id of the resource to update
-     * @param patch the JSON ResourcePatch specifying the changed components
-     * @return 200 with the updated resource, 404 if it doesn't exist
+     * @param patch a {@link ResourcePatch} specifying the changed components
+     * @return a {@link ResponseEntity} with the new resource data, if the request was successful
      * 
      */
     @Transactional
@@ -510,12 +489,12 @@ public class ResourceController {
     }
 
     /**
-     * deleteResource
-     * <p>
-     * takes in specified resource id and deletes the corresponding resource
+     * Deletes a resource from the database.
+     * <p>On success, sends status 200 (OK) and the text "Resource deleted" to the client.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
      * @param id the id of the resource to delete
-     * @return status 200 - ok
+     * @return a {@link ResponseEntity} with information text on whether the request was successful or not
      * 
      */
     @DeleteMapping(path = "/{id}")
@@ -530,13 +509,10 @@ public class ResourceController {
 
     // findByuserId ->
     /**
-     * findResourceByUser
-     * <p>
-     * takes in specified user id, finds the set of resources
-     * authored by the corresponding user, then returns list of resource id's
+     * Gets all resources authored by a user with a given user ID and returns a list of their IDs
      * 
      * @param userId the userId of the author of the resources to find
-     * @return list of resource id's
+     * @return a list of resource IDs
      * 
      */
     @GetMapping("/user/{userId}")
@@ -547,13 +523,10 @@ public class ResourceController {
     }
 
     /**
-     * findResourceByAuthor
-     * <p>
-     * takes in specified author name, finds the set of resources
-     * authored by that name, then returns list of resource id's
+     * Gets all resources authored by a user with a specific username and returns a list of their IDs
      * 
      * @param name the name of the author of the resources to find
-     * @return list of resource id's
+     * @return a list of resource IDs
      * 
      */
     @GetMapping("/author/{name}")
@@ -570,13 +543,10 @@ public class ResourceController {
     // GET /resource/tags/{tagName} -> [1, 4, 9] : IDs of every resource with that
     // tag ([] if none)
     /**
-     * findResourceByTag
-     * <p>
-     * takes in specific tag name, finds the set of resources
-     * with that tag, and returns list of resource
+     * Gets all resources tagged with a given tag and returns a list of their IDs
      * 
-     * 
-     * @return list of resource id's
+     * @param tagName the name of the tag
+     * @return a list of resource IDs
      * 
      */
     @GetMapping("/tags/{tagName}")
@@ -587,15 +557,11 @@ public class ResourceController {
     }
 
     /**
-     * searchResources
-     * <p>
-     * takes in specific JSON Search body, finds the set of resources
-     * with the specified title, author, or tags given by that body, and returns
-     * list of resource
-     * id's corresponding to the search query
+     * Gets all resources that meet a given set of {@link Search} criteria and returns a list of
+	 * their IDs
      * 
-     * @param search the JSON Search body
-     * @return list of resource id's
+     * @param search the Search criteria to use
+     * @return a list of resource IDs
      * 
      */
     @PostMapping("/search")
@@ -644,15 +610,13 @@ public class ResourceController {
     // POST /resource/{id}/like body: { "userId": 1 } -> 200 with the new like
     // count, 404 if no such resource
     /**
-     * likeResource
-     * <p>
-     * takes in specific resource id and user id, toggles the like corresponding to
-     * this user (new like or deletes like per this user) and returns
-     * count of total likes per this resource id
+     * Toggles the like corresponding to this user and returns the new count of likes for this resource
+     * <p>On success, sends status 200 (OK) and the new like count to the client.</p>
+     * <p>If the resource does not exist, sends status 404 (Not Found) to the client.</p>
      * 
-     * @param id     the id of the resource to be liked
-     * @param userId th user id doing the liking
-     * @return updated count of total likes on this resource
+     * @param id     the ID of the resource that the user is liking
+     * @param userId the user ID of the user that is liking the resource
+     * @return a {@link ResponseEntity} with the new like count on the resource, if the resource exists
      * 
      */
     @PostMapping("/{id}/like/{userId}")
@@ -670,15 +634,12 @@ public class ResourceController {
 
     // like count
     /**
-     * getlike
-     * <p>
-     * takes in specific resource id and user id, gets and returns the boolean
-     * status of this user liking the resource or not
+     * Checks whether a given user has liked a given post.
+     * <p>Sends status 200 (OK) and a boolean to the client.</p>
      * 
-     * 
-     * @param id the id of the resource
-     * 
-     * 
+     * @param id     the resource ID
+     * @param userId the user ID
+     * @return a {@link ResponseEntity} with a boolean based on whether the user has liked the post
      */
     @GetMapping("/{id}/like/{userId}")
     public ResponseEntity<Boolean> getLike(@PathVariable("id") Long id, @PathVariable("userId") Long userId) {
@@ -686,12 +647,11 @@ public class ResourceController {
     }
 
     /**
-     * getLikeCount
-     * <p>
-     * 
+     * Retrieves the number of likes on a given post.
+     * <p>Sends status 200 (OK) and the number of likes to the client.</p>
      * 
      * @param id the id of the resource
-     * @return updated count of total likes on this resource
+     * @return a {@link ResponseEntity} with the number of likes on the post
      * 
      */
     @GetMapping("/{id}/like")
@@ -699,19 +659,16 @@ public class ResourceController {
         return ResponseEntity.ok(resourceLikeRepository.countByResourceId(id));
     }
 
+    // POST /resource/{resourceId}/save/{userId}/{folderId}
     /**
-     * saveResource
-     * <p>
-     * saves a resource to one of a user's folders, or removes it if it's already
+     * Saves a resource to one of a user's folders, or removes it if it's already
      * saved there.
-     * POST /resource/{resourceId}/save/{userId}/{folderId}
+     * <p>Sends status 200 (OK) to the client.</p>
      * 
-     * 
-     * * @param resourceId the ID of the resource
-     * 
+     * @param resourceId the ID of the resource
      * @param userId   the ID of the user
      * @param folderId the ID of the folder
-     * @return 200 OK
+     * @return a {@link ResponseEntity}
      * 
      */
     @PostMapping("/{resourceId}/save/{userId}/{folderId}")
@@ -729,20 +686,20 @@ public class ResourceController {
 
     }
 
+    // GET /resource/{resourceId}/save/{userId}
     /**
-     * Gets the folders a user has saved a resource to.
-     * GET /resource/{resourceId}/save/{userId}
+     * Gets the folders a user has saved a given resource to.
+     * <p>If the user has saved the resource, sends status 200 (OK) and a list of folders by the user containing the resource to the client.</p>
+     * <p>If the user has not saved the resource, sends status 200 (OK) to the client with no other data.</p>
      *
      * @param resourceId the ID of the resource
      * @param userId     the ID of the user
-     * @return 200 OK with the folders containing the resource, or 200 OK with an
-     *         empty body if the
-     *         user hasn't saved it
+     * @return a {@link ResponseEntity} with a list of folders, if the user has saved the resource; otherwise, an empty entity
      */
     @GetMapping("/{resourceId}/save/{userId}")
     public ResponseEntity<FolderList> isSaved(@PathVariable Long resourceId,
             @PathVariable Long userId) {
-        if (savedRepository.existsByUserIdAndResourceId(userId, resourceId)) { // no double-likes
+        if (savedRepository.existsByUserIdAndResourceId(userId, resourceId)) {
             List<FolderViewLimited> fl = new ArrayList<>();
             List<SavedResource> s = savedRepository.findByUserIdAndResourceId(userId, resourceId);
             for (SavedResource resource : s) {
