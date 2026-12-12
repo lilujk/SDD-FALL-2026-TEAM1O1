@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+// Design pattern - Facade: This repository class provides a simplified interface to interact with
+//	our database. Client code does not need to construct whole database queries and can instead use
+//	one of these methods.
 /**
  * Repository for Resource entities.
  * Spring Data JPA builds most query methods from their names; tag lookups use a

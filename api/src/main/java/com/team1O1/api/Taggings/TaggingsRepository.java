@@ -7,6 +7,9 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
 
+// Design pattern - Facade: This repository class provides a simplified interface to interact with
+//	our database. Client code does not need to construct whole database queries and can instead use
+//	one of these methods.
 /**
  * Repository for {@link Tagging} entities, which link a tag to a resource.
  * Spring Data JPA builds the query methods from their names.

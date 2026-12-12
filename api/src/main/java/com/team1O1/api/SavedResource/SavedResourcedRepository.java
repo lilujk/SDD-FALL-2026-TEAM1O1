@@ -7,6 +7,9 @@ import org.springframework.stereotype.Repository;
 
 import jakarta.transaction.Transactional;
 
+// Design pattern - Facade: This repository class provides a simplified interface to interact with
+//	our database. Client code does not need to construct whole database queries and can instead use
+//	one of these methods.
 /**
  * Repository for {@link SavedResource} entities, which record that a user saved
  * a resource to one
