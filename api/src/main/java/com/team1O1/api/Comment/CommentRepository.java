@@ -28,10 +28,10 @@ public interface CommentRepository extends JpaRepository<Comment, Integer> {
     List<Comment> findByUserId(Long userId);
 
     /**
-     * Finds all comments written by a user.
+     * Finds all comments that are children of a given comment.
      *
-     * @param userId the ID of the user
-     * @return the user's comments, or an empty list if they have none
+     * @param parentId the parent comment's ID
+     * @return the comment's children, or an empty list if they have none
      */
     List<Comment> findByParentId(Long parentId);
 
