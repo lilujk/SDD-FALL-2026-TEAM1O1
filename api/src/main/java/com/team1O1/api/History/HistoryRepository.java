@@ -5,15 +5,36 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Repository for History entities.
+ * Spring Data JPA builds the query methods from their names.
+ */
 public interface HistoryRepository extends JpaRepository<History, Long> {
 
-    // Has this user viewed this resource before?
+    /**
+	 * Checks to see if a user has viewed a resource before, and returns the relevant History object
+	 * 
+	 * @param userId the user ID to check
+	 * @param resourceId the resource to check
+	 * @return an Optional object that stores the History object corresponding to the user's
+	 * 	viewing of the resource, if it exists
+	 */
     Optional<History> findByUserIdAndResourceId(Long userId, Long resourceId);
 
-    // The user's 20 most recently viewed, newest first
+    /**
+     * Returns the user's 20 most recently viewed resource, with the most recently viewed resources
+     * first
+     * 
+     * @param userId the user ID to retrieve the entries from
+     * @return a list of History elements
+     */
     List<History> findTop20ByUserIdOrderByViewedDesc(Long userId);
 
-    // Clear a user's history
+    /**
+     * Clears all items in a user's viewing history
+     * 
+     * @param userId the user whose history is to be deleted
+     */
     @Transactional
     void deleteByUserId(Long userId);
 }

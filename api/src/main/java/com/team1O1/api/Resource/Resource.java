@@ -81,6 +81,8 @@ public class Resource {
      * @param approved    whether the new resource posting has been approved by a
      *                    member of staff
      * @param access      the paid access level of the resource
+     * @param medium      an integer corresponding to the medium that the resource
+     *                    is available as
      */
     public Resource(String title, Long userId, String description, String link, Boolean approved, Integer access,
             Integer medium) {

@@ -40,10 +40,12 @@ public class UserController {
     private FolderRepository folderRepository;
 
     /**
-     * Converts a user into the view sent to the frontend.
-     *
-     * @param r the user to convert
-     * @return the user's view
+     * Request body for a PATCH request affecting a user
+     * 
+     * @param username the user's new username
+     * @param email the user's new email address
+     * @param password the user's new password
+     * @param bio the user's new biography
      */
     public record UserPatch(String username, String email, String password, String bio) {
     }
@@ -68,7 +70,12 @@ public class UserController {
             LocalDateTime created) {
     }
 
-    /** One entry in a user's viewing history. */
+    /**
+     * One entry in a user's viewing history.
+     * 
+     * @param resourceId the ID of the viewed resource
+     * @param viewed the time that the resource was viewed
+     */
     public record HistoryItem(
             @JsonProperty("resourceId") Long resourceId,
             @JsonProperty("viewed") LocalDateTime viewed) {
