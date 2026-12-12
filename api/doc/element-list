@@ -1,0 +1,14 @@
+com.team1O1.api
+com.team1O1.api.Comment
+com.team1O1.api.CommentLikes
+com.team1O1.api.config
+com.team1O1.api.Folder
+com.team1O1.api.History
+com.team1O1.api.Resource
+com.team1O1.api.ResourceLikes
+com.team1O1.api.SavedResource
+com.team1O1.api.Sessions
+com.team1O1.api.Tag
+com.team1O1.api.Taggings
+com.team1O1.api.User
+com.team1O1.api.Warnings
